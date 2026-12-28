@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <!--Data-->
+    <data name="YourGoal" xml:space="preserve">
+        <value>Your goal: {0}</value>
+    </data>
+    <data name="DaysCompleted" xml:space="preserve">
+        <value>{0} of {1} days</value>
+    </data>
+    <data name="GoalReached" xml:space="preserve">
+        <value>Today's goal is reached</value>
+    </data>
+    <data name="TodayRestDay" xml:space="preserve">
+        <value>Today: rest day</value>
+    </data>
+    <data name="StartsOn" xml:space="preserve">
+        <value>Starts {0}</value>
+    </data>
+    <data name="TodayProgress" xml:space="preserve">
+        <value>Today: {0} of {1} {2}</value>
+    </data>
+    <data name="ShortDateFormat" xml:space="preserve">
+        <value>d MMM</value>
+    </data>
+    <data name="Or" xml:space="preserve">
+        <value>or</value>
+    </data>
+    <data name="Participant" xml:space="preserve">
+        <value>participant</value>
+    </data>
+    <data name="Participants" xml:space="preserve">
+        <value>participants</value>
+    </data>
+</root>
