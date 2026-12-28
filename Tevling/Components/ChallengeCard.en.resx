@@ -151,4 +151,10 @@
     <data name="JoinAgain" xml:space="preserve">
         <value>Join again</value>
     </data>
+    <data name="DrawWinner_body_DailyGoal" xml:space="preserve">
+        <value>Each completed day gives one ticket. Anyone who completed all their training days gets 10 bonus tickets.</value>
+    </data>
+    <data name="YourDays" xml:space="preserve">
+        <value>You have completed {0} of {1} days</value>
+    </data>
 </root>

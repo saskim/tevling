@@ -52,6 +52,7 @@ public partial class ChallengeCard : ComponentBase
     private bool DrawingWinner { get; set; }
     private bool? HasJoined => Challenge?.Athletes?.Any(a => a.Id == AthleteId);
     private bool ShowScoreBoard { get; set; }
+    private DailyGoalProgress? _ownProgress;
     private Athlete? Winner { get; set; }
     private IReadOnlyList<AthleteTickets> TicketBreakdown { get; set; } = [];
     private bool TicketsLoading { get; set; }
@@ -122,8 +123,18 @@ public partial class ChallengeCard : ComponentBase
 
     private async Task ToggleScoreBoard()
     {
-        if (Challenge != null && (ShowScoreBoard = !ShowScoreBoard))
+        if (Challenge == null || !(ShowScoreBoard = !ShowScoreBoard)) return;
+
+        if (!IsDailyGoal)
+        {
             ScoreBoard = await ChallengeService.GetScoreBoardAsync(Challenge.Id);
+            return;
+        }
+
+        // Both the scoreboard and the own progress come from the standings, so they are only calculated once
+        IReadOnlyList<DailyGoalStanding> standings = await ChallengeService.GetDailyGoalStandingsAsync(Challenge.Id);
+        ScoreBoard = ScoreBoard.FromDailyGoalStandings(standings);
+        _ownProgress = standings.FirstOrDefault(s => s.Athlete.Id == AthleteId)?.Progress;
     }
 
     private async Task JoinClicked()

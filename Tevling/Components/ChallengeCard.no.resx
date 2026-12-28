@@ -151,4 +151,10 @@
     <data name="JoinAgain" xml:space="preserve">
         <value>Bli med igjen</value>
     </data>
+    <data name="DrawWinner_body_DailyGoal" xml:space="preserve">
+        <value>Hver fullførte dag gir ett lodd. Den som har fullført alle treningsdagene sine, får 10 bonuslodd.</value>
+    </data>
+    <data name="YourDays" xml:space="preserve">
+        <value>Du har fullført {0} av {1} dager</value>
+    </data>
 </root>

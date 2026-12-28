@@ -112,6 +112,109 @@ public class ChallengeCardTests : BunitContext
         cut.FindAll("#joinChallenge-5").ShouldBeEmpty();
     }
 
+    [Fact]
+    public void Joined_card_should_show_own_progress()
+    {
+        Standings(Day(DailyGoalStatus.Completed, 1800, 0), placement: 4, athletes: 7, completed: 10, training: 21);
+
+        IRenderedComponent<ChallengeCard> cut = RenderCard(JoinedChallenge());
+
+        DailyGoalSummary summary = cut.FindComponent<DailyGoalSummary>().Instance;
+        summary.AthleteId.ShouldBe(1);
+        cut.Markup.ShouldContain($"7 {SummaryText("Participants")}");
+        // Own numbers are shown on the back of the card
+        cut.FindAll("span")
+            .ShouldNotContain(s => s.TextContent.Trim() == string.Format(SummaryText("DaysCompleted"), 10, 21));
+        cut.Markup.ShouldContain($"{SummaryText("GoalReached")} 🎉");
+        cut.Find(".day-stripe").GetAttribute("aria-label")
+            .ShouldBe(string.Format(SummaryText("DaysCompleted"), 10, 21));
+    }
+
+    [Fact]
+    public void Joined_card_should_show_start_date_before_start()
+    {
+        Standings(Day(DailyGoalStatus.Upcoming, 0, 0, isToday: false));
+
+        IRenderedComponent<ChallengeCard> cut = RenderCard(JoinedChallenge());
+
+        string date = new DateOnly(2026, 12, 1).ToString(SummaryText("ShortDateFormat"));
+        cut.Markup.ShouldContain(string.Format(SummaryText("StartsOn"), date));
+    }
+
+    [Fact]
+    public void Joined_card_should_show_the_dates_and_time_zone_of_the_challenge()
+    {
+        Standings(Day(DailyGoalStatus.Today, 0, 0));
+        Challenge challenge = JoinedChallenge();
+        challenge.Start = challenge.Start.ToUniversalTime();
+        challenge.End = challenge.End.ToUniversalTime();
+
+        IRenderedComponent<ChallengeCard> cut = RenderCard(challenge);
+
+        string properties = cut.Find(".challenge-properties").TextContent;
+        properties.ShouldContain(
+            $"{new DateOnly(2026, 12, 1).ToString("d")} - {new DateOnly(2026, 12, 24).ToString("d")}");
+        properties.ShouldContain("(Europe/Oslo)");
+    }
+
+    [Fact]
+    public void Joined_card_should_show_the_unit_closest_to_being_reached()
+    {
+        Standings(Day(DailyGoalStatus.Today, 600, 3000));
+
+        IRenderedComponent<ChallengeCard> cut = RenderCard(JoinedChallenge());
+
+        cut.Markup.ShouldContain(string.Format(SummaryText("TodayProgress"), 3, 3.5.ToString("0.#"), "km"));
+    }
+
+    [Fact]
+    public void Joined_card_should_not_link_to_a_calendar_that_does_not_exist_yet()
+    {
+        Standings(Day(DailyGoalStatus.Today, 0, 0));
+
+        IRenderedComponent<ChallengeCard> cut = RenderCard(JoinedChallenge());
+
+        cut.FindAll("a[href^='challenges/5']").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Scoreboard_should_show_own_completed_days()
+    {
+        Standings(Day(DailyGoalStatus.Today, 0, 0), completed: 10, training: 21);
+        _challengeService.GetScoreBoardAsync(5, Arg.Any<CancellationToken>()).Returns(new ScoreBoard([]));
+        IRenderedComponent<ChallengeCard> cut = RenderCard(JoinedChallenge());
+
+        cut.Find(".challenge-card").Click();
+
+        cut.Find(".own-days").TextContent.Trim().ShouldBe(string.Format(Text("YourDays"), 10, 21));
+    }
+
+    [Fact]
+    public void Scoreboard_should_not_show_own_days_to_others()
+    {
+        _challengeService.GetScoreBoardAsync(5, Arg.Any<CancellationToken>()).Returns(new ScoreBoard([]));
+        IRenderedComponent<ChallengeCard> cut = RenderCard(Challenge());
+
+        cut.Find(".challenge-card").Click();
+
+        cut.FindAll(".own-days").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Scoreboard_should_calculate_daily_goal_standings_once()
+    {
+        Standings(Day(DailyGoalStatus.Today, 0, 0), completed: 10, training: 21);
+        IRenderedComponent<ChallengeCard> cut = RenderCard(JoinedChallenge());
+        _challengeService.ClearReceivedCalls();
+
+        cut.Find(".challenge-card").Click();
+
+        _challengeService.Received(1).GetDailyGoalStandingsAsync(5, Arg.Any<CancellationToken>());
+        _challengeService.DidNotReceive().GetScoreBoardAsync(5, Arg.Any<CancellationToken>());
+        cut.Find(".scoreboard-list .score").TextContent.ShouldBe("77 %");
+        cut.Find(".own-days").TextContent.Trim().ShouldBe(string.Format(Text("YourDays"), 10, 21));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -140,6 +243,43 @@ public class ChallengeCardTests : BunitContext
         cut.Render(p => p.Add(c => c.Challenge, Challenge()));
 
         cut.FindAll(".join-failed").ShouldBeEmpty();
+    }
+
+    private static Challenge JoinedChallenge()
+    {
+        Challenge challenge = Challenge();
+        challenge.Athletes = [new Athlete { Id = 1 }];
+        return challenge;
+    }
+
+    private static DailyGoalDay Day(DailyGoalStatus status, int seconds, float meters, bool isToday = true)
+    {
+        return new DailyGoalDay(new DateOnly(2026, 12, 14), 14, status, isToday, seconds, meters, 0, 0, []);
+    }
+
+    // Stands for athlete 1 at the given placement
+    private void Standings(
+        DailyGoalDay day,
+        int placement = 1,
+        int athletes = 1,
+        int completed = 0,
+        int training = 24)
+    {
+        ChallengeGoal goal = new() { MinutesPerDay = 30, KilometersPerDay = 3.5f };
+        IReadOnlyList<DailyGoalStanding> standings =
+        [
+            .. Enumerable.Range(1, athletes).Select(
+                i => new DailyGoalStanding(
+                    new Athlete { Id = i == placement ? 1 : 100 + i },
+                    new DailyGoalProgress(goal, [day], completed, training, 13, 0, false))),
+        ];
+
+        _challengeService.GetDailyGoalStandingsAsync(5, Arg.Any<CancellationToken>()).Returns(standings);
+    }
+
+    private string SummaryText(string key)
+    {
+        return Services.GetRequiredService<IStringLocalizer<DailyGoalSummary>>()[key];
     }
 
     private static Challenge Challenge()

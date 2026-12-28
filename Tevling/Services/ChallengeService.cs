@@ -630,14 +630,7 @@ public class ChallengeService(
         {
             IReadOnlyList<DailyGoalStanding> standings = await GetDailyGoalStandingsAsync(challengeId, ct);
 
-            return new ScoreBoard(
-                [
-                    .. standings.Select(
-                        s => new AthleteScore(
-                            s.Athlete.Name,
-                            s.Progress.ShareText,
-                            (float)(s.Progress.Share ?? 0) * 100)),
-                ]);
+            return ScoreBoard.FromDailyGoalStandings(standings);
         }
 
         int[] athleteIds = [.. challenge.Athletes!.Select(a => a.Id)];
