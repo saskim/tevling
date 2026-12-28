@@ -82,7 +82,7 @@ public partial class PublicProfile : ComponentBase
         Challenge[] challenges = await ChallengeService.GetChallengesAsync(AthleteToView!.Id, filter, null, ct);
         foreach (Challenge challenge in challenges)
         {
-            if (challenge.End > browserTime) continue;
+            if (!challenge.HasEnded(browserTime)) continue;
             ScoreBoard scoreBoard = await ChallengeService.GetScoreBoardAsync(challenge.Id, ct);
 
             AthleteScore? score = scoreBoard.Scores.FirstOrDefault(x => x.Name == AthleteToView.Name);
@@ -116,7 +116,7 @@ public partial class PublicProfile : ComponentBase
 
         foreach (Challenge challenge in challenges)
         {
-            if (challenge.End <= browserTime) continue;
+            if (challenge.HasEnded(browserTime)) continue;
 
             ScoreBoard scoreBoard = await ChallengeService.GetScoreBoardAsync(challenge.Id, ct);
 

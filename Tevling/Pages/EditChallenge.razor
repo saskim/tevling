@@ -7,6 +7,11 @@
 {
     <h1 class="title mb-5">@Loc["EditChallenge"]: @Challenge.Title</h1>
 
+    @if (_rejectedAsLocked)
+    {
+        <div class="alert alert-warning locked-error" role="alert">@Loc["LockedByParticipants"]</div>
+    }
+
     <ChallengeForm EditChallenge="@Challenge" SubmitLabel="@Loc["Edit"]" CancelLabel="@Loc["Cancel"]" OnSubmitAsync="OnSubmit" OnCancelAsync="OnCancel" />
 }
 else

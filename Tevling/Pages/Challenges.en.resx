@@ -55,4 +55,7 @@
     <data name="AllActivities" xml:space="preserve">
         <value>All activities</value>
     </data>
+    <data name="DailyGoal" xml:space="preserve">
+        <value>Daily goal</value>
+    </data>
 </root>

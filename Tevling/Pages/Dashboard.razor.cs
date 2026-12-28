@@ -59,7 +59,7 @@ public partial class Dashboard : ComponentBase
 
         foreach (Challenge challenge in challenges)
         {
-            if (challenge.End <= browserTime) continue;
+            if (challenge.HasEnded(browserTime)) continue;
 
             ScoreBoard scoreBoard = await ChallengeService.GetScoreBoardAsync(challenge.Id, ct);
 
@@ -86,7 +86,7 @@ public partial class Dashboard : ComponentBase
         Challenge[] challenges = await ChallengeService.GetChallengesAsync(Athlete.Id, filter, null, ct);
         challenges =
         [
-            .. challenges.Where(challenge => challenge.End <= DateTime.Now)
+            .. challenges.Where(challenge => challenge.HasEnded(DateTime.Now))
                 .OrderByDescending(challenge => challenge.End)
                 .Take(5),
         ];

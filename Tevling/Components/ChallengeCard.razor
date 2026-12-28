@@ -72,7 +72,7 @@
         }
         else
         {
-            @if (Challenge.End <= CurrentBrowserTime)
+            @if (CurrentBrowserTime is { } now && Challenge.HasEnded(now))
             {
                 @if (Challenge.Winner is null)
                 {
