@@ -14,3 +14,11 @@ span {
 .page[data-bs-theme="light"] .goal-progress {
   background-color: rgba(0, 0, 0, 0.08);
 }
+
+.goal-progress {
+  flex: none;
+}
+
+a.btn {
+  border-radius: 0.8rem;
+}

@@ -7,6 +7,7 @@ using Bunit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
+using Microsoft.FeatureManagement;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using Shouldly;
@@ -34,6 +35,9 @@ public class ChallengeCardTests : BunitContext
         Services.AddSingleton(browserTime);
         Services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
         Services.AddSingleton<TimeProvider>(new FixedTimeProvider(s_now));
+        IFeatureManager featureManager = Substitute.For<IFeatureManager>();
+        featureManager.IsEnabledAsync(Arg.Any<string>()).Returns(true);
+        Services.AddSingleton(featureManager);
         Services.AddSingleton<ActivityTypeTranslator>();
         Services.AddLocalization();
         JSInterop.Mode = JSRuntimeMode.Loose;
@@ -152,13 +156,26 @@ public class ChallengeCardTests : BunitContext
     }
 
     [Fact]
-    public void Joined_card_should_not_link_to_a_calendar_that_does_not_exist_yet()
+    public void Joined_card_should_link_to_the_calendar()
     {
         Standings(Day(DailyGoalStatus.Today, 0, 0));
 
         IRenderedComponent<ChallengeCard> cut = RenderCard(JoinedChallenge());
 
-        cut.FindAll("a[href^='challenges/5']").ShouldBeEmpty();
+        cut.FindAll("a[href='challenges/5']").ShouldHaveSingleItem().TextContent.Trim()
+            .ShouldBe(SummaryText("OpenCalendar"));
+    }
+
+    [Fact]
+    public void Scoreboard_should_link_to_the_full_leaderboard()
+    {
+        _challengeService.GetScoreBoardAsync(5, Arg.Any<CancellationToken>()).Returns(new ScoreBoard([]));
+        IRenderedComponent<ChallengeCard> cut = RenderCard(Challenge());
+
+        cut.Find(".challenge-card").Click();
+
+        cut.FindAll("a[href='challenges/5?tab=leaderboard']").ShouldHaveSingleItem().TextContent.Trim()
+            .ShouldBe(Text("FullLeaderboard"));
     }
 
     [Fact]

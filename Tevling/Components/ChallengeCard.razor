@@ -78,6 +78,15 @@
                     <span>Stats</span>
                 </button>
             }
+            else
+            {
+                <FeatureGate FeatureFlag="FeatureFlag.DailyGoalChallenges">
+                    <a class="btn btn-primary mt-auto" href="challenges/@Challenge.Id?tab=leaderboard"
+                       @onclick:stopPropagation="true">
+                        <i class="bi bi-list-ol me-2" aria-hidden="true"></i>@Loc["FullLeaderboard"]
+                    </a>
+                </FeatureGate>
+            }
         }
         else
         {

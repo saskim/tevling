@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <!--Data-->
+    <data name="Day" xml:space="preserve">
+        <value>Dag {0}</value>
+    </data>
+    <data name="Today" xml:space="preserve">
+        <value>i dag</value>
+    </data>
+    <data name="BeforeJoining" xml:space="preserve">
+        <value>Før du ble med</value>
+    </data>
+    <data name="RestDay" xml:space="preserve">
+        <value>Hviledag</value>
+    </data>
+    <data name="Completed" xml:space="preserve">
+        <value>Nådd</value>
+    </data>
+    <data name="Missed" xml:space="preserve">
+        <value>Ikke nådd</value>
+    </data>
+    <data name="Upcoming" xml:space="preserve">
+        <value>Kommer</value>
+    </data>
+    <data name="NoActivities" xml:space="preserve">
+        <value>Ingen økter</value>
+    </data>
+    <data name="BeforeJoiningInfo" xml:space="preserve">
+        <value>Denne dagen var før du ble med i Tevling. Importerer du økter på &lt;a href="profile"&gt;profilsiden&lt;/a&gt;, kan den likevel bli fullført.</value>
+    </data>
+    <data name="RestDayInfo" xml:space="preserve">
+        <value>Hviledag. Du trenger ikke å nå noe mål denne dagen.</value>
+    </data>
+    <data name="UpcomingInfo" xml:space="preserve">
+        <value>Dagsmålet ditt: {0}.</value>
+    </data>
+    <data name="LeftToday" xml:space="preserve">
+        <value>{0} igjen i dag.</value>
+    </data>
+    <data name="GoalReachedToday" xml:space="preserve">
+        <value>Dagens mål er nådd. Godt jobba! 🎉</value>
+    </data>
+    <data name="CompletedDays" xml:space="preserve">
+        <value>Fullførte dager</value>
+    </data>
+    <data name="LongestStreak" xml:space="preserve">
+        <value>Flest på rad</value>
+    </data>
+    <data name="Placement" xml:space="preserve">
+        <value>Plassering</value>
+    </data>
+    <data name="PlacementOf" xml:space="preserve">
+        <value>{0}. av {1}</value>
+    </data>
+    <data name="DaysOf" xml:space="preserve">
+        <value>{0} av {1}</value>
+    </data>
+    <data name="DoneOfGoal" xml:space="preserve">
+        <value>{0} av {1}</value>
+    </data>
+    <data name="GoalTime" xml:space="preserve">
+        <value>Tid</value>
+    </data>
+    <data name="GoalDistance" xml:space="preserve">
+        <value>Distanse</value>
+    </data>
+    <data name="GoalElevation" xml:space="preserve">
+        <value>Høydemeter</value>
+    </data>
+    <data name="GoalCalories" xml:space="preserve">
+        <value>Kcal</value>
+    </data>
+    <data name="Leave" xml:space="preserve">
+        <value>Forlat</value>
+    </data>
+    <data name="Cancel" xml:space="preserve">
+        <value>Avbryt</value>
+    </data>
+    <data name="ConfirmLeave" xml:space="preserve">
+        <value>Målet ditt blir tatt vare på. Blir du med igjen, fortsetter du med de samme valgene.</value>
+    </data>
+    <data name="Or" xml:space="preserve">
+        <value>eller</value>
+    </data>
+    <data name="ShortDateFormat" xml:space="preserve">
+        <value>d. MMM</value>
+    </data>
+</root>

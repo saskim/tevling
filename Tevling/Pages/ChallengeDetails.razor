@@ -1,0 +1,68 @@
+@page "/challenges/{Id:int}"
+@using Tevling.Shared
+@attribute [FeatureGate(FeatureFlag.DailyGoalChallenges)]
+@inject IStringLocalizer<ChallengeDetails> Loc
+
+<PageTitle>Tevling - @(_challenge?.Title)</PageTitle>
+
+@if (_challenge is { } challenge)
+{
+    <h1 class="title mb-2">@challenge.Title@(IsAdvent ? " 🎄" : "")</h1>
+    <p class="subtitle mb-4">
+        @challenge.Start.ToString("d") - @challenge.End.ToString("d") · @Loc["DailyGoal"]@GoalSubtitle
+    </p>
+
+    if (Own is { } participant)
+    {
+        <div class="mb-4">
+            <ButtonGroup T="string" Items="@(new[] { CalendarTab, LeaderboardTab })" DisplayFunc="TabName"
+                         SelectedItem="@_tab" SelectedItemChanged="tab => _tab = tab" />
+        </div>
+
+        if (_tab == CalendarTab)
+        {
+            <DailyGoalCalendar Progress="participant.Progress" Placement="Placement"
+                               Participants="_standings.Count" IsAdvent="IsAdvent" CanLeave="CanLeave"
+                               OnLeave="Leave" />
+        }
+    }
+
+    if (Own is null || _tab == LeaderboardTab)
+    {
+        <div class="leaderboard">
+            <ul class="list-group list-group-flush">
+                @for (int i = 0; i < _standings.Count; i++)
+                {
+                    DailyGoalStanding standing = _standings[i];
+                    DailyGoalProgress progress = standing.Progress;
+
+                    <li class="list-group-item">
+                        <span>@(i + 1).</span>
+                        <Avatar AthleteId="standing.Athlete.Id" Size="30" />
+                        <span class="name @(standing.Athlete.Id == _athleteId ? "own" : "")">
+                            @standing.Athlete.Name
+                            <br />
+                            <small class="text-body-secondary">@GoalFormatter.Format(progress.Goal, Loc["Or"])</small>
+                        </span>
+                        <div class="stripe">
+                            <DayStripe Days="progress.Days"
+                                       Label="@string.Format(Loc["DaysOf"], progress.CompletedDays, progress.TrainingDays)" />
+                        </div>
+                        <span class="text-end">
+                            @progress.ShareText
+                            <br />
+                            <small class="text-body-secondary">
+                                @string.Format(Loc["DaysOf"], progress.CompletedDays, progress.ElapsedTrainingDays)
+                            </small>
+                        </span>
+                    </li>
+                }
+            </ul>
+            <p class="ranking-info mt-3">@Loc["RankingInfo"]</p>
+        </div>
+    }
+}
+else if (_loaded)
+{
+    <p class="error">404 - @string.Format(Loc["NotFound"], Id)</p>
+}
