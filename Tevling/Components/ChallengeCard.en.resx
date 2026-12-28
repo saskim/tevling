@@ -124,4 +124,31 @@
     <data name="SpinLottery" xml:space="preserve">
         <value>Spin the lottery</value>
     </data>
+    <data name="DailyGoal" xml:space="preserve">
+        <value>Daily goal</value>
+    </data>
+    <data name="GoalTime" xml:space="preserve">
+        <value>time</value>
+    </data>
+    <data name="GoalDistance" xml:space="preserve">
+        <value>distance</value>
+    </data>
+    <data name="GoalElevation" xml:space="preserve">
+        <value>elevation</value>
+    </data>
+    <data name="GoalCalories" xml:space="preserve">
+        <value>kcal</value>
+    </data>
+    <data name="ChooseYourself" xml:space="preserve">
+        <value>You choose activities and goals</value>
+    </data>
+    <data name="JoinFailed" xml:space="preserve">
+        <value>You were not signed up. Reload the page and try again.</value>
+    </data>
+    <data name="JoinTitle" xml:space="preserve">
+        <value>Join {0}</value>
+    </data>
+    <data name="JoinAgain" xml:space="preserve">
+        <value>Join again</value>
+    </data>
 </root>

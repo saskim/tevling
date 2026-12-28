@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <!--Data-->
+    <data name="WhichActivities" xml:space="preserve">
+        <value>Which activities should count?</value>
+    </data>
+    <data name="RecentTypes" xml:space="preserve">
+        <value>With a plus: types you have done in the last 30 days.</value>
+    </data>
+    <data name="AllowedBy" xml:space="preserve">
+        <value>These are the types {0} allows.</value>
+    </data>
+    <data name="ChooseRestDays" xml:space="preserve">
+        <value>Choose rest days</value>
+    </data>
+    <data name="RestDaysInfo" xml:space="preserve">
+        <value>Up to 3 fixed weekdays when you don't need to reach the goal.</value>
+    </data>
+    <data name="ChooseGoal" xml:space="preserve">
+        <value>Choose your goal per day</value>
+    </data>
+    <data name="RecentAverage" xml:space="preserve">
+        <value>In the last 30 days you averaged {0} per day of these types.</value>
+    </data>
+    <data name="LittleData" xml:space="preserve">
+        <value>You have done little of this in the last 30 days, so we suggest an easy start.</value>
+    </data>
+    <data name="NoData" xml:space="preserve">
+        <value>We found no activities of these types in the last 30 days. You can import earlier activities on your &lt;a href="profile"&gt;profile page&lt;/a&gt;.</value>
+    </data>
+    <data name="SameLevel" xml:space="preserve">
+        <value>Same level</value>
+    </data>
+    <data name="SlightIncrease" xml:space="preserve">
+        <value>Slight increase (+10%)</value>
+    </data>
+    <data name="MoreIncrease" xml:space="preserve">
+        <value>More increase (+20%)</value>
+    </data>
+    <data name="EasyStart" xml:space="preserve">
+        <value>Easy start</value>
+    </data>
+    <data name="SlightlyMore" xml:space="preserve">
+        <value>Slightly more</value>
+    </data>
+    <data name="EvenMore" xml:space="preserve">
+        <value>Even more</value>
+    </data>
+    <data name="OwnGoal" xml:space="preserve">
+        <value>Own goal</value>
+    </data>
+    <data name="ChangeInPercent" xml:space="preserve">
+        <value>Change in percent</value>
+    </data>
+    <data name="SetGoalIn" xml:space="preserve">
+        <value>Set a goal in</value>
+    </data>
+    <data name="GoalTime" xml:space="preserve">
+        <value>Time</value>
+    </data>
+    <data name="GoalDistance" xml:space="preserve">
+        <value>Distance</value>
+    </data>
+    <data name="GoalElevation" xml:space="preserve">
+        <value>Elevation</value>
+    </data>
+    <data name="GoalCalories" xml:space="preserve">
+        <value>Kcal</value>
+    </data>
+    <data name="AnyGoal" xml:space="preserve">
+        <value>If you have several goals, reaching one of them is enough.</value>
+    </data>
+    <data name="PerDay" xml:space="preserve">
+        <value>{0} per day</value>
+    </data>
+    <data name="TotalOnDays" xml:space="preserve">
+        <value>{0} over {1} training days</value>
+    </data>
+    <data name="Rule" xml:space="preserve">
+        <value>The day is completed when you have done {0} of {1}. Activities on the same day are added together.</value>
+    </data>
+    <data name="SetGoal" xml:space="preserve">
+        <value>Set a goal to join.</value>
+    </data>
+    <data name="NoTrainingDays" xml:space="preserve">
+        <value>All remaining days are rest days. Choose fewer rest days.</value>
+    </data>
+    <data name="Locked" xml:space="preserve">
+        <value>Your choices cannot be changed after you join.</value>
+    </data>
+    <data name="EarlierDays" xml:space="preserve">
+        <value>Days that have passed also count if your activities reach the goal.</value>
+    </data>
+    <data name="JoinAgainInfo" xml:space="preserve">
+        <value>You have joined before and continue with the same choices.</value>
+    </data>
+    <data name="Or" xml:space="preserve">
+        <value>or</value>
+    </data>
+    <data name="And" xml:space="preserve">
+        <value>and</value>
+    </data>
+    <data name="FirstDayInfo" xml:space="preserve">
+        <value>The first day is always a training day.</value>
+    </data>
+</root>

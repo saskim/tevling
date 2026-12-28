@@ -128,7 +128,7 @@
                     </span>
                     <span>
                         <i class="bi @MeasurementIcon me-1" aria-hidden="true"></i>
-                        @Loc[Challenge.Measurement.ToString()]
+                        @TypeDisplay
                     </span>
                     @if (GoalDisplay != null)
                     {
@@ -153,13 +153,21 @@
                     }
                     else
                     {
-                        <span class="badge bg-primary">@Loc["AllActivities"]</span>
+                        <span class="badge bg-primary">@Loc[IsDailyGoal ? "ChooseYourself" : "AllActivities"]</span>
                     }
                 </div>
 
+                @if (JoinFailed)
+                {
+                    <span class="text-danger small join-failed">@Loc["JoinFailed"]</span>
+                }
+
                 @if (HasJoined == false)
                 {
-                    <button class="btn btn-primary mt-auto" @onclick="JoinChallenge" @onclick:stopPropagation="true">
+                    <button class="btn btn-primary mt-auto join-challenge"
+                            data-bs-toggle="@(IsDailyGoal ? "modal" : null)"
+                            data-bs-target="@(IsDailyGoal ? $"#joinChallenge-{Challenge.Id}" : null)"
+                            @onclick="JoinClicked" @onclick:stopPropagation="true">
                         <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>
                         <span>@Loc["Join"]</span>
                     </button>
@@ -174,6 +182,33 @@
             }
         }
     </div>
+
+    @* Must stay in the DOM: removing it while Bootstrap closes it leaves the page unable to scroll *@
+    @if (IsDailyGoal)
+    {
+        <Modal Id="@($"joinChallenge-{Challenge.Id}")" Size="lg">
+            <HeaderContent>
+                <span>@string.Format(Loc["JoinTitle"], Challenge.Title)</span>
+            </HeaderContent>
+            <BodyContent>
+                @if (_joinDialogCount > 0)
+                {
+                    <JoinDailyGoal @key="_joinDialogCount" Challenge="Challenge" AthleteId="AthleteId"
+                                   GoalChanged="goal => _joinGoal = goal"
+                                   StoredGoalFound="() => _hasStoredGoal = true" />
+                }
+            </BodyContent>
+            <FooterContent>
+                <div class="d-flex flex-row column-gap-4">
+                    <button class="btn btn-primary mt-1 modal-button confirm-join" data-bs-dismiss="modal"
+                            disabled="@(_joinGoal is null)" @onclick="JoinChallenge">
+                        @Loc[_hasStoredGoal ? "JoinAgain" : "Join"]
+                    </button>
+                    <button class="btn btn-secondary mt-1 modal-button" data-bs-dismiss="modal">@Loc["Cancel"]</button>
+                </div>
+            </FooterContent>
+        </Modal>
+    }
 
     <Modal Id="@($"deleteChallenge-{Challenge.Id}")" Size="sm">
         <HeaderContent>
