@@ -6,4 +6,5 @@ public enum ChallengeMeasurement
     Time,
     Elevation,
     Calories,
+    DailyGoal,
 }

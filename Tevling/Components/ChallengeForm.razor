@@ -35,6 +35,15 @@
                     <InputRadioGroup @bind-Value="@Challenge.Measurement">
                         @foreach (ChallengeMeasurement measurement in Enum.GetValues<ChallengeMeasurement>())
                         {
+                            if (measurement == ChallengeMeasurement.DailyGoal)
+                            {
+                                <FeatureGate FeatureFlag="FeatureFlag.DailyGoalChallenges">
+                                    <div>
+                                        <InputRadio Value="@measurement" class="me-2 form-check-input" /><label>@Loc[measurement.ToString()]</label>
+                                    </div>
+                                </FeatureGate>
+                                continue;
+                            }
                             <div>
                                 <InputRadio Value="@measurement" class="me-2 form-check-input" /><label>@Loc[measurement.ToString()]</label>
                             </div>

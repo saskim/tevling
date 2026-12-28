@@ -40,7 +40,8 @@ public class ChallengeTimeZoneTests
         await using SqliteCommand command = connection.CreateCommand();
         command.CommandText =
             """
-            PRAGMA foreign_keys = OFF;
+            INSERT INTO Athletes (Id, StravaId, Name, AccessToken, RefreshToken, AccessTokenExpiry, Created, HasImportedActivities)
+            VALUES (1, 1, 'Kari', '', '', '2026-01-01 00:00:00+00:00', 0, 0);
             INSERT INTO Challenges (Title, Description, "Start", "End", Measurement, ActivityTypes, Created, IsPrivate, CreatedById)
             VALUES ('Old', '', $start, $end, 0, '[]', '2026-01-01 00:00:00+00:00', 0, 1);
             """;

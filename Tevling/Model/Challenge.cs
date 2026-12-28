@@ -25,4 +25,6 @@ public class Challenge
     public Athlete? Winner { get; set; }
     public ICollection<Athlete>? Athletes { get; set; }
     public ICollection<Athlete>? InvitedAthletes { get; set; }
+    public IList<ChallengeMeasurement> GoalMeasurements { get; set; } = [];
+    public ICollection<ChallengeGoal>? Goals { get; set; }
 }

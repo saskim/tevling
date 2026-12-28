@@ -23,7 +23,7 @@
     }
 </InputSelect>
 <ButtonGroup
-    Items="Enum.GetValues<ChallengeMeasurement>()"
+    Items="Enum.GetValues<ChallengeMeasurement>().Where(m => m != ChallengeMeasurement.DailyGoal)"
     DisplayFunc="measurement => Loc[measurement.ToString()]"
     T="ChallengeMeasurement"
     @bind-SelectedItem="Measurement"

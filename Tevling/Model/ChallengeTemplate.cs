@@ -9,6 +9,7 @@ public class ChallengeTemplate
     public string Description { get; set; } = string.Empty;
     public ChallengeMeasurement Measurement { get; set; }
     public float? IndividualGoal { get; set; }
+    public IList<ChallengeMeasurement> GoalMeasurements { get; set; } = [];
     public IList<ActivityType> ActivityTypes { get; set; } = [];
     public DateTimeOffset Created { get; set; }
     public bool IsPrivate { get; set; }
