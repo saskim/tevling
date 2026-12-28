@@ -8,31 +8,33 @@ namespace Tevling.Services;
 public class ChallengeService(
     ILogger<ChallengeService> logger,
     IDbContextFactory<DataContext> dataContextFactory,
-    INotificationService notificationService)
+    INotificationService notificationService,
+    TimeProvider timeProvider)
     : IChallengeService
 {
     private readonly Subject<FeedUpdate<Challenge>> _challengeFeed = new();
 
     public readonly int ExtraTicketsWhenGoalReached = 10;
 
-    private List<AthleteTickets> BuildChallengeTickets(Challenge challengeWithAthleteActivities)
+    private List<AthleteTickets> BuildChallengeTickets(Challenge challenge, ILookup<int, Activity> activities)
     {
+        if (challenge.Measurement == ChallengeMeasurement.DailyGoal)
+            return BuildDailyGoalTickets(challenge, activities);
+
         List<AthleteTickets> tickets = [];
 
-        foreach (Athlete athlete in challengeWithAthleteActivities.Athletes ?? [])
+        foreach (Athlete athlete in challenge.Athletes ?? [])
         {
-            if (athlete.Activities == null) continue;
-
             int baseTickets = 0;
-            IEnumerable<Activity> challengeActivities = athlete.Activities.Where(
+            IEnumerable<Activity> challengeActivities = activities[athlete.Id].Where(
                 a =>
-                    (challengeWithAthleteActivities.ActivityTypes.Count == 0 || challengeWithAthleteActivities.ActivityTypes.Contains(a.Details.Type)) &&
-                    a.Details.StartDate >= challengeWithAthleteActivities.Start &&
-                    a.Details.StartDate < challengeWithAthleteActivities.End);
+                    (challenge.ActivityTypes.Count == 0 || challenge.ActivityTypes.Contains(a.Details.Type)) &&
+                    a.Details.StartDate >= challenge.Start &&
+                    a.Details.StartDate < challenge.End);
 
             foreach (Activity? activity in challengeActivities)
             {
-                switch (challengeWithAthleteActivities.Measurement)
+                switch (challenge.Measurement)
                 {
                     case ChallengeMeasurement.Distance:
                         baseTickets += (int)(activity.Details.DistanceInMeters / 1000); // 1 km = 1 ticket
@@ -52,7 +54,7 @@ public class ChallengeService(
                 }
             }
 
-            float goalProgress = challengeWithAthleteActivities.Measurement switch
+            float goalProgress = challenge.Measurement switch
             {
                 ChallengeMeasurement.Distance => challengeActivities.Select(a => a.Details.DistanceInMeters).Sum() / 1000f,
                 ChallengeMeasurement.Time => (float)TimeSpan.FromSeconds(challengeActivities.Select(a => a.Details.MovingTimeInSeconds).Sum()).TotalHours,
@@ -61,7 +63,7 @@ public class ChallengeService(
                 _ => 0,
             };
 
-            int bonusTickets = (challengeWithAthleteActivities.IndividualGoal is > 0 && goalProgress >= challengeWithAthleteActivities.IndividualGoal.Value)
+            int bonusTickets = (challenge.IndividualGoal is > 0 && goalProgress >= challenge.IndividualGoal.Value)
                 ? ExtraTicketsWhenGoalReached
                 : 0;
 
@@ -73,6 +75,129 @@ public class ChallengeService(
         }
 
         return tickets;
+    }
+
+    private List<AthleteTickets> BuildDailyGoalTickets(Challenge challenge, ILookup<int, Activity> activities)
+    {
+        List<AthleteTickets> tickets = [];
+
+        foreach (DailyGoalStanding standing in GetStandings(challenge, activities))
+        {
+            int baseTickets = standing.Progress.CompletedDays; // 1 completed day = 1 ticket
+            int bonusTickets = standing.Progress.CompletedEveryDay ? ExtraTicketsWhenGoalReached : 0;
+
+            if (baseTickets + bonusTickets > 0)
+            {
+                tickets.Add(
+                    new AthleteTickets(standing.Athlete.Id, standing.Athlete.Name, baseTickets, bonusTickets));
+            }
+        }
+
+        return tickets;
+    }
+
+    private IEnumerable<DailyGoalStanding> GetStandings(Challenge challenge, ILookup<int, Activity> activities)
+    {
+        DateOnly today = challenge.GetDate(timeProvider.GetUtcNow());
+
+        foreach (Athlete athlete in challenge.Athletes ?? [])
+        {
+            ChallengeGoal? goal = challenge.Goals?.FirstOrDefault(g => g.AthleteId == athlete.Id);
+            if (goal == null) continue;
+
+            DailyGoalProgress progress = DailyGoalCalculator.Calculate(
+                challenge,
+                goal,
+                activities[athlete.Id],
+                challenge.GetDate(athlete.Created),
+                today);
+
+            yield return new DailyGoalStanding(athlete, progress);
+        }
+    }
+
+    public async Task<IReadOnlyList<DailyGoalStanding>> GetDailyGoalStandingsAsync(
+        int challengeId,
+        CancellationToken ct = default)
+    {
+        await using DataContext dataContext = await dataContextFactory.CreateDbContextAsync(ct);
+
+        Challenge challenge = await dataContext.Challenges
+                .Include(c => c.Athletes)
+                .Include(c => c.Goals)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(c => c.Id == challengeId, ct) ??
+            throw new Exception($"Challenge ID {challengeId} not found");
+
+        ILookup<int, Activity> activities = await GetChallengeActivitiesAsync(dataContext, challenge, ct);
+
+        return DailyGoalCalculator.Rank(GetStandings(challenge, activities));
+    }
+
+    // Loads only the activities that can count. This is a coarse limit, the callers filter on the exact time.
+    // The database compares start dates as local time, which is at most 14 hours from UTC, so one day of margin
+    // is enough.
+    private static async Task<ILookup<int, Activity>> GetChallengeActivitiesAsync(
+        DataContext dataContext,
+        Challenge challenge,
+        CancellationToken ct)
+    {
+        DateTimeOffset from = challenge.Start.ToUniversalTime().AddDays(-1);
+        DateTimeOffset to = challenge.End.ToUniversalTime().AddDays(1);
+
+        int[] athleteIds = [.. challenge.Athletes!.Select(a => a.Id)];
+
+        Activity[] activities = await dataContext.Activities
+            .Where(
+                activity => activity.Details.StartDate >= from &&
+                    activity.Details.StartDate < to &&
+                    athleteIds.Contains(activity.AthleteId))
+            .ToArrayAsync(ct);
+
+        return activities.ToLookup(a => a.AthleteId);
+    }
+
+    public async Task<ChallengeGoal?> GetGoalAsync(int athleteId, int challengeId, CancellationToken ct = default)
+    {
+        await using DataContext dataContext = await dataContextFactory.CreateDbContextAsync(ct);
+
+        return await dataContext.ChallengeGoals
+            .FirstOrDefaultAsync(g => g.AthleteId == athleteId && g.ChallengeId == challengeId, ct);
+    }
+
+    public async Task<Activity[]> GetRecentActivitiesAsync(
+        int athleteId,
+        string timeZoneId,
+        CancellationToken ct = default)
+    {
+        await using DataContext dataContext = await dataContextFactory.CreateDbContextAsync(ct);
+
+        DateOnly today = ChallengePeriod.GetDate(timeProvider.GetUtcNow(), timeZoneId);
+        DateOnly first = today.AddDays(-30);
+        DateTimeOffset from = StartOfDayUtc(first.AddDays(-2));
+        DateTimeOffset to = StartOfDayUtc(today.AddDays(2));
+
+        Activity[] activities = await dataContext.Activities
+            .Where(
+                activity => activity.AthleteId == athleteId &&
+                    activity.Details.StartDate >= from &&
+                    activity.Details.StartDate < to)
+            .ToArrayAsync(ct);
+
+        return
+        [
+            .. activities.Where(
+                a =>
+                {
+                    DateOnly date = ChallengePeriod.GetDate(a.Details.StartDate, timeZoneId);
+                    return date >= first && date < today;
+                }),
+        ];
+    }
+
+    private static DateTimeOffset StartOfDayUtc(DateOnly date)
+    {
+        return new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
     }
 
     public async Task<Challenge?> GetChallengeByIdAsync(int challengeId, CancellationToken ct = default)
@@ -127,7 +252,8 @@ public class ChallengeService(
                 (filter.IncludeTimeChallenges && c.Measurement == ChallengeMeasurement.Time) ||
                 (filter.IncludeElevationChallenges && c.Measurement == ChallengeMeasurement.Elevation) ||
                 (filter.IncludeDistanceChallenges && c.Measurement == ChallengeMeasurement.Distance) ||
-                (filter.IncludeCalorieChallenges && c.Measurement == ChallengeMeasurement.Calories))
+                (filter.IncludeCalorieChallenges && c.Measurement == ChallengeMeasurement.Calories) ||
+                (filter.IncludeDailyGoalChallenges && c.Measurement == ChallengeMeasurement.DailyGoal))
             .Where(c => filter.ActivityTypes == null || filter.ActivityTypes.Count <= 0 ||
                 filter.ActivityTypes.Intersect(c.ActivityTypes).Any())
             .OrderByDescending(challenge => challenge.Start)
@@ -140,7 +266,7 @@ public class ChallengeService(
         // TODO: Filter this in query when DB supports it
         if (!filter.IncludeOutdatedChallenges)
         {
-            Challenge[] activeChallenges = [.. challenges.Where(c => c.End > DateTimeOffset.UtcNow)];
+            Challenge[] activeChallenges = [.. challenges.Where(c => !c.IsOutdated(timeProvider.GetUtcNow()))];
             return activeChallenges;
         }
 
@@ -220,6 +346,7 @@ public class ChallengeService(
         logger.LogInformation("Adding new challenge: {Title}", newChallenge.Title);
 
         string timeZoneId = ChallengePeriod.NormalizeTimeZoneId(newChallenge.TimeZoneId);
+        IList<ChallengeMeasurement> goalMeasurements = GetGoalMeasurements(newChallenge);
 
         foreach (Athlete athlete in newChallenge.InvitedAthletes)
             await dataContext.Entry(athlete).ReloadAsync(ct);
@@ -233,7 +360,10 @@ public class ChallengeService(
                 End = ChallengePeriod.GetEnd(newChallenge.End, timeZoneId),
                 TimeZoneId = timeZoneId,
                 Measurement = newChallenge.Measurement,
-                IndividualGoal = newChallenge.IndividualGoal,
+                IndividualGoal = newChallenge.Measurement == ChallengeMeasurement.DailyGoal
+                    ? null
+                    : newChallenge.IndividualGoal,
+                GoalMeasurements = goalMeasurements,
                 ActivityTypes = newChallenge.ActivityTypes.ToList(),
                 IsPrivate = newChallenge.IsPrivate,
                 Created = DateTimeOffset.Now,
@@ -291,10 +421,14 @@ public class ChallengeService(
                 .Include(c => c.Winner)
                 .Include(c => c.InvitedAthletes)
                 .Include(c => c.CreatedBy)
+                .Include(c => c.Goals)
                 .AsSplitQuery()
                 .AsTracking()
                 .FirstOrDefaultAsync(c => c.Id == challengeId, ct) ??
             throw new Exception($"Unknown challenge ID {challengeId}");
+
+        ThrowIfLockedFieldsChanged(challenge, editChallenge);
+        IList<ChallengeMeasurement> goalMeasurements = GetGoalMeasurements(editChallenge);
 
         logger.LogInformation("Updating challenge ID {ChallengeId}", challengeId);
 
@@ -318,7 +452,10 @@ public class ChallengeService(
         challenge.Start = ChallengePeriod.GetStart(editChallenge.Start, challenge.TimeZoneId);
         challenge.End = ChallengePeriod.GetEnd(editChallenge.End, challenge.TimeZoneId);
         challenge.Measurement = editChallenge.Measurement;
-        challenge.IndividualGoal = editChallenge.IndividualGoal;
+        challenge.IndividualGoal = editChallenge.Measurement == ChallengeMeasurement.DailyGoal
+            ? null
+            : editChallenge.IndividualGoal;
+        challenge.GoalMeasurements = goalMeasurements;
         challenge.ActivityTypes = editChallenge.ActivityTypes.ToList();
         challenge.IsPrivate = editChallenge.IsPrivate;
 
@@ -329,7 +466,40 @@ public class ChallengeService(
         return challenge;
     }
 
-    public async Task<Challenge> JoinChallengeAsync(int athleteId, int challengeId, CancellationToken ct = default)
+    private static IList<ChallengeMeasurement> GetGoalMeasurements(ChallengeFormModel challenge)
+    {
+        if (challenge.Measurement != ChallengeMeasurement.DailyGoal) return [];
+
+        return challenge.GoalMeasurements.Count > 0
+            ? [.. challenge.GoalMeasurements]
+            : throw new InvalidOperationException("A daily goal challenge needs at least one goal measurement");
+    }
+
+    // The goals of the participants depend on these fields
+    private static void ThrowIfLockedFieldsChanged(Challenge challenge, ChallengeFormModel edit)
+    {
+        bool isDailyGoal = challenge.Measurement == ChallengeMeasurement.DailyGoal ||
+            edit.Measurement == ChallengeMeasurement.DailyGoal;
+        bool isJoined = challenge.Athletes!.Count > 0 || challenge.Goals!.Count > 0;
+
+        if (!isDailyGoal || !isJoined) return;
+
+        if (challenge.Measurement != edit.Measurement ||
+            challenge.StartDate != edit.Start ||
+            challenge.EndDate != edit.End ||
+            challenge.TimeZoneId != ChallengePeriod.NormalizeTimeZoneId(edit.TimeZoneId) ||
+            !challenge.GoalMeasurements.Order().SequenceEqual(edit.GoalMeasurements.Order()) ||
+            !challenge.ActivityTypes.Order().SequenceEqual(edit.ActivityTypes.Order()))
+        {
+            throw new InvalidOperationException($"Challenge ID {challenge.Id} has locked fields");
+        }
+    }
+
+    public async Task<Challenge> JoinChallengeAsync(
+        int athleteId,
+        int challengeId,
+        ChallengeGoalFormModel? goal = null,
+        CancellationToken ct = default)
     {
         await using DataContext dataContext = await dataContextFactory.CreateDbContextAsync(ct);
 
@@ -338,6 +508,7 @@ public class ChallengeService(
                 .Include(c => c.Winner)
                 .Include(c => c.InvitedAthletes)
                 .Include(c => c.CreatedBy)
+                .Include(c => c.Goals)
                 .AsSplitQuery()
                 .AsTracking()
                 .FirstOrDefaultAsync(c => c.Id == challengeId, ct) ??
@@ -348,13 +519,51 @@ public class ChallengeService(
                 .FirstOrDefaultAsync(a => a.Id == athleteId, ct) ??
             throw new Exception($"Athlete ID {athleteId} not found");
 
+        bool isDailyGoal = challenge.Measurement == ChallengeMeasurement.DailyGoal;
+        if (isDailyGoal) AddDailyGoal(challenge, athleteId, goal);
+
         challenge.Athletes!.Add(athlete);
 
-        await dataContext.UpdateChallengeAsync(challenge, ct);
+        try
+        {
+            await dataContext.UpdateChallengeAsync(challenge, ct);
+        }
+        catch (DbUpdateException e) when (isDailyGoal)
+        {
+            // A simultaneous request has already stored the goal or the participation
+            throw new InvalidOperationException($"Could not join challenge ID {challengeId}", e);
+        }
 
         _challengeFeed.OnNext(new FeedUpdate<Challenge> { Item = challenge, Action = FeedAction.Update });
 
         return challenge;
+    }
+
+    // A goal from an earlier participation is kept, so that nobody can change goal by joining again
+    private void AddDailyGoal(Challenge challenge, int athleteId, ChallengeGoalFormModel? goal)
+    {
+        if (challenge.Athletes!.Any(a => a.Id == athleteId))
+            throw new InvalidOperationException($"Athlete ID {athleteId} has already joined");
+
+        if (challenge.HasEnded(timeProvider.GetUtcNow()))
+            throw new InvalidOperationException($"Challenge ID {challenge.Id} has ended");
+
+        if (challenge.Goals!.Any(g => g.AthleteId == athleteId)) return;
+
+        if (goal == null || !DailyGoalRules.IsValid(challenge, goal, challenge.GetDate(timeProvider.GetUtcNow())))
+            throw new InvalidOperationException("A valid goal is required to join a daily goal challenge");
+
+        challenge.Goals!.Add(
+            new ChallengeGoal
+            {
+                AthleteId = athleteId,
+                ActivityTypes = [.. goal.ActivityTypes.Distinct()],
+                RestDays = [.. goal.RestDays.Distinct()],
+                MinutesPerDay = goal.MinutesPerDay,
+                KilometersPerDay = goal.KilometersPerDay,
+                MetersElevationPerDay = goal.MetersElevationPerDay,
+                CaloriesPerDay = goal.CaloriesPerDay,
+            });
     }
 
     public async Task<Challenge> LeaveChallengeAsync(int athleteId, int challengeId, CancellationToken ct = default)
@@ -415,6 +624,20 @@ public class ChallengeService(
 
         Challenge challenge = await GetChallengeByIdAsync(challengeId, ct)
             ?? throw new Exception($"Challenge ID {challengeId} not found");
+
+        if (challenge.Measurement == ChallengeMeasurement.DailyGoal)
+        {
+            IReadOnlyList<DailyGoalStanding> standings = await GetDailyGoalStandingsAsync(challengeId, ct);
+
+            return new ScoreBoard(
+                [
+                    .. standings.Select(
+                        s => new AthleteScore(
+                            s.Athlete.Name,
+                            s.Progress.ShareText,
+                            (float)(s.Progress.Share ?? 0) * 100)),
+                ]);
+        }
 
         int[] athleteIds = [.. challenge.Athletes!.Select(a => a.Id)];
 
@@ -479,14 +702,16 @@ public class ChallengeService(
         await using DataContext dataContext = await dataContextFactory.CreateDbContextAsync(ct);
 
         Challenge? challenge = await dataContext.Challenges
-            .Include(c => c.Athletes)!
-            .ThenInclude(a => a.Activities)
+            .Include(c => c.Athletes)
+            .Include(c => c.Goals)
             .AsSplitQuery()
             .FirstOrDefaultAsync(c => c.Id == challengeId, ct);
 
         if (challenge == null) return [];
 
-        return BuildChallengeTickets(challenge)
+        ILookup<int, Activity> activities = await GetChallengeActivitiesAsync(dataContext, challenge, ct);
+
+        return BuildChallengeTickets(challenge, activities)
             .OrderByDescending(t => t.TotalTickets)
             .ThenBy(t => t.Name)
             .ToArray();
@@ -497,11 +722,11 @@ public class ChallengeService(
         await using DataContext dataContext = await dataContextFactory.CreateDbContextAsync(ct);
 
         Challenge? challenge = await dataContext.Challenges
-            .Include(c => c.Athletes)!
-            .ThenInclude(a => a.Activities)
+            .Include(c => c.Athletes)
             .Include(c => c.Winner)
             .Include(c => c.InvitedAthletes)
             .Include(c => c.CreatedBy)
+            .Include(c => c.Goals)
             .AsSplitQuery()
             .AsTracking()
             .AsSplitQuery()
@@ -509,7 +734,8 @@ public class ChallengeService(
 
         if (challenge == null) return null;
 
-        List<AthleteTickets> tickets = BuildChallengeTickets(challenge);
+        ILookup<int, Activity> activities = await GetChallengeActivitiesAsync(dataContext, challenge, ct);
+        List<AthleteTickets> tickets = BuildChallengeTickets(challenge, activities);
         int totalTickets = tickets.Sum(t => t.TotalTickets);
         int randomNumber = new Random().Next(1, totalTickets + 1);
 

@@ -11,5 +11,6 @@ public record ChallengeFilter(
     bool IncludeElevationChallenges = true,
     bool IncludeDistanceChallenges = true,
     bool IncludeCalorieChallenges = true,
-    IReadOnlyCollection<ActivityType>? ActivityTypes = null
+    IReadOnlyCollection<ActivityType>? ActivityTypes = null,
+    bool IncludeDailyGoalChallenges = true
     );

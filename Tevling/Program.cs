@@ -79,6 +79,7 @@ builder.Services
 
 builder.Services.AddBlazoredLocalStorage();
 
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IActivityService, ActivityService>();
 builder.Services.AddSingleton<IAthleteService, AthleteService>();
 builder.Services.AddSingleton<IChallengeService, ChallengeService>();
