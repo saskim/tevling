@@ -21,7 +21,7 @@
         <div class="d-flex flex-wrap column-gap-4 rg-3 mb-3 challenge-list">
             @foreach (Challenge? challenge in ChallengeList)
             {
-                <ChallengeCard AthleteId="@AthleteId" Challenge="@challenge" />
+                <ChallengeCard @key="challenge!.Id" AthleteId="@AthleteId" Challenge="@challenge" />
             }
         </div>
 

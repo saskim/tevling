@@ -232,6 +232,8 @@ public partial class Challenges : ComponentBase, IDisposable
 
     private void AddChallenges(params Challenge[] challenges)
     {
+        // Paging and the feed may give the same challenge twice
+        _challenges.RemoveAll(c => challenges.Any(added => added.Id == c.Id));
         _challenges.AddRange(challenges);
 
         UpdateChallenges();
