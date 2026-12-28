@@ -2,6 +2,18 @@ namespace Tevling.Utils;
 
 public static class DateTimeOffsetExt
 {
+    private static readonly TimeZoneInfo s_norway = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
+
+    public static DateOnly ToNorwegianDate(this DateTimeOffset value)
+    {
+        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(value, s_norway).DateTime);
+    }
+
+    public static DateOnly GetNorwegianToday(this TimeProvider timeProvider)
+    {
+        return timeProvider.GetUtcNow().ToNorwegianDate();
+    }
+
     public static bool IsSameDateUtc(this DateTimeOffset dto)
     {
         return dto.UtcDateTime.Date == DateTimeOffset.UtcNow.Date;
