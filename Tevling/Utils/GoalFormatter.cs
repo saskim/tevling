@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Tevling.Utils;
 
 public static class GoalFormatter
@@ -36,6 +38,29 @@ public static class GoalFormatter
         if (goal.CaloriesPerDay is { } calories) goals.Add((ChallengeMeasurement.Calories, calories));
 
         return goals;
+    }
+
+    // With several goals, the one that is closest to being reached
+    public static (ChallengeMeasurement Measurement, double Target) GetClosestGoal(
+        DailyGoalDay day,
+        ChallengeGoal goal)
+    {
+        return GetGoals(goal).MaxBy(g => GetDone(day, g.Measurement) / g.Target);
+    }
+
+    // How close the day is to being completed, from 0 to 1
+    public static double GetShare(DailyGoalDay day, ChallengeGoal goal)
+    {
+        if (day.Status == DailyGoalStatus.Completed) return 1;
+
+        (ChallengeMeasurement measurement, double target) = GetClosestGoal(day, goal);
+
+        return Math.Min(GetDone(day, measurement) / target, 1);
+    }
+
+    public static string ToCssPercent(double share)
+    {
+        return string.Create(CultureInfo.InvariantCulture, $"{share * 100:0.#}%");
     }
 
     // Rounded down, so that a goal is not shown as reached before it is

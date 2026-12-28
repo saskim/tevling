@@ -37,6 +37,9 @@
     <data name="Or" xml:space="preserve">
         <value>eller</value>
     </data>
+    <data name="OpenCalendar" xml:space="preserve">
+        <value>Åpne kalender</value>
+    </data>
     <data name="Participant" xml:space="preserve">
         <value>utøver</value>
     </data>
