@@ -9,6 +9,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public IQueryable<Activity> Activities => Set<Activity>().AsQueryable();
     public IQueryable<Athlete> Athletes => Set<Athlete>().AsQueryable();
     public IQueryable<Challenge> Challenges => Set<Challenge>().AsQueryable();
+    public IQueryable<ChallengeGoal> ChallengeGoals => Set<ChallengeGoal>().AsQueryable();
     public IQueryable<Following> Following => Set<Following>().AsQueryable();
     public IQueryable<FollowRequest> FollowRequests => Set<FollowRequest>().AsQueryable();
     public IQueryable<ChallengeGroup> ChallengeGroups => Set<ChallengeGroup>().AsQueryable();

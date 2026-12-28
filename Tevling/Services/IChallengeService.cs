@@ -31,7 +31,18 @@ public interface IChallengeService
         ChallengeFormModel editChallenge,
         CancellationToken ct = default);
 
-    Task<Challenge> JoinChallengeAsync(int athleteId, int challengeId, CancellationToken ct = default);
+    Task<Challenge> JoinChallengeAsync(
+        int athleteId,
+        int challengeId,
+        ChallengeGoalFormModel? goal = null,
+        CancellationToken ct = default);
+
+    Task<IReadOnlyList<DailyGoalStanding>> GetDailyGoalStandingsAsync(int challengeId, CancellationToken ct = default);
+
+    // Also returns the goal after the athlete has left the challenge
+    Task<ChallengeGoal?> GetGoalAsync(int athleteId, int challengeId, CancellationToken ct = default);
+
+    Task<Activity[]> GetRecentActivitiesAsync(int athleteId, CancellationToken ct = default);
 
     Task<Challenge> LeaveChallengeAsync(int athleteId, int challengeId, CancellationToken ct = default);
 
