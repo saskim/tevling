@@ -9,6 +9,7 @@ public sealed class FeatureFlag
     public const string DevTools = "DevTools";
     public const string DevToolsMenuItem = "DevToolsMenuItem";
     public const string ChallengesApi = "ChallengesApi";
+    public const string DailyGoalChallenges = "DailyGoalChallenges";
 
     private readonly string _featureFlag;
 

@@ -15,7 +15,7 @@ namespace Tevling.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.0");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.11");
 
             modelBuilder.Entity("AthleteChallenge", b =>
                 {
@@ -142,6 +142,10 @@ namespace Tevling.Migrations
                     b.Property<long>("End")
                         .HasColumnType("INTEGER");
 
+                    b.PrimitiveCollection<string>("GoalMeasurements")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<float?>("IndividualGoal")
                         .HasColumnType("REAL");
 
@@ -168,6 +172,48 @@ namespace Tevling.Migrations
                     b.HasIndex("WinnerId");
 
                     b.ToTable("Challenges", (string)null);
+                });
+
+            modelBuilder.Entity("Tevling.Model.ChallengeGoal", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.PrimitiveCollection<string>("ActivityTypes")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("AthleteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("CaloriesPerDay")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChallengeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<float?>("KilometersPerDay")
+                        .HasColumnType("REAL");
+
+                    b.Property<int?>("MetersElevationPerDay")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MinutesPerDay")
+                        .HasColumnType("INTEGER");
+
+                    b.PrimitiveCollection<string>("RestDays")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AthleteId");
+
+                    b.HasIndex("ChallengeId", "AthleteId")
+                        .IsUnique();
+
+                    b.ToTable("ChallengeGoals", (string)null);
                 });
 
             modelBuilder.Entity("Tevling.Model.ChallengeGroup", b =>
@@ -210,6 +256,10 @@ namespace Tevling.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.PrimitiveCollection<string>("GoalMeasurements")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -455,6 +505,21 @@ namespace Tevling.Migrations
                     b.Navigation("Winner");
                 });
 
+            modelBuilder.Entity("Tevling.Model.ChallengeGoal", b =>
+                {
+                    b.HasOne("Tevling.Model.Athlete", null)
+                        .WithMany()
+                        .HasForeignKey("AthleteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Tevling.Model.Challenge", null)
+                        .WithMany("Goals")
+                        .HasForeignKey("ChallengeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Tevling.Model.ChallengeGroup", b =>
                 {
                     b.HasOne("Tevling.Model.Athlete", null)
@@ -538,6 +603,11 @@ namespace Tevling.Migrations
                     b.Navigation("Activities");
 
                     b.Navigation("ChallengeTemplates");
+                });
+
+            modelBuilder.Entity("Tevling.Model.Challenge", b =>
+                {
+                    b.Navigation("Goals");
                 });
 #pragma warning restore 612, 618
         }

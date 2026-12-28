@@ -11,7 +11,7 @@ public sealed class ChallengeFormModelFaker : Faker<ChallengeFormModel>
         RuleFor(cfm => cfm.Description, f => f.Lorem.Sentence());
         RuleFor(cfm => cfm.Start, f => DateTimeOffset.Now);
         RuleFor(cfm => cfm.End, f => DateTimeOffset.Now.AddMonths(1));
-        RuleFor(cfm => cfm.Measurement, f => f.PickRandom<ChallengeMeasurement>());
+        RuleFor(cfm => cfm.Measurement, f => f.PickRandomWithout(ChallengeMeasurement.DailyGoal));
         RuleFor(cfm => cfm.IndividualGoal, f => f.Random.Int(5, 100));
         RuleFor(
             cfm => cfm.ActivityTypes,
