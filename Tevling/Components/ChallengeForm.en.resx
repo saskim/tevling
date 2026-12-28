@@ -121,4 +121,37 @@
     <data name="SelectGroupsToDelete" xml:space="preserve">
         <value>Select group(s) to delete:</value>
     </data>
+    <data name="DailyGoal" xml:space="preserve">
+        <value>Daily goal</value>
+    </data>
+    <data name="DailyGoalInfo" xml:space="preserve">
+        <value>Each participant sets their own goal per day. Participants choose activities and goals when they join. Whoever completes the largest share of their training days is ranked first.</value>
+    </data>
+    <data name="GoalMeasurementsHeading" xml:space="preserve">
+        <value>Participants can set goals in</value>
+    </data>
+    <data name="GoalTime" xml:space="preserve">
+        <value>Time</value>
+    </data>
+    <data name="GoalDistance" xml:space="preserve">
+        <value>Distance</value>
+    </data>
+    <data name="GoalElevation" xml:space="preserve">
+        <value>Elevation</value>
+    </data>
+    <data name="GoalCalories" xml:space="preserve">
+        <value>Kcal</value>
+    </data>
+    <data name="ChooseGoalMeasurement" xml:space="preserve">
+        <value>Choose at least one.</value>
+    </data>
+    <data name="AllowedActivityTypes" xml:space="preserve">
+        <value>Participants can choose from</value>
+    </data>
+    <data name="AllDistanceActivities" xml:space="preserve">
+        <value>All activities with distance</value>
+    </data>
+    <data name="LockedInfo" xml:space="preserve">
+        <value>Type, dates and what participants can choose from cannot be changed after someone has joined. New participants still set their own goals.</value>
+    </data>
 </root>

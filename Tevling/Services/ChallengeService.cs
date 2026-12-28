@@ -209,6 +209,7 @@ public class ChallengeService(
             .Include(c => c.Winner)
             .Include(c => c.InvitedAthletes)
             .Include(c => c.CreatedBy)
+            .Include(c => c.Goals)
             .AsSplitQuery()
             .FirstOrDefaultAsync(c => c.Id == challengeId, ct);
 

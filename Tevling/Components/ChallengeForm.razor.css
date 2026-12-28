@@ -31,3 +31,9 @@ a.selected-activity-type i {
 .selected-athlete i {
   font-size: large;
 }
+
+.daily-goal-info {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+  font-weight: 300;
+}

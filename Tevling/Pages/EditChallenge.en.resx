@@ -25,4 +25,7 @@
     <data name="Cancel" xml:space="preserve">
         <value>Cancel</value>
     </data>
+    <data name="LockedByParticipants" xml:space="preserve">
+        <value>Someone joined while you were editing. The type, dates and limits of daily goals are now locked and have been reset. Title and description can still be saved.</value>
+    </data>
 </root>
