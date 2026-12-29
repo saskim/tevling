@@ -40,6 +40,21 @@ public static class DailyGoalRules
         ];
     }
 
+    // Whether an athlete can switch to these activity types and keep the goal
+    public static bool AreValidActivityTypes(
+        Challenge challenge,
+        ChallengeGoal goal,
+        ICollection<ActivityType> types)
+    {
+        IReadOnlyList<ActivityType> allowedTypes = GetAllowedActivityTypes(challenge);
+        IReadOnlyList<ChallengeMeasurement> selectable = GetSelectableMeasurements(challenge, types);
+
+        return types.Count > 0 &&
+            types.All(allowedTypes.Contains) &&
+            (goal.KilometersPerDay is null || selectable.Contains(ChallengeMeasurement.Distance)) &&
+            (goal.MetersElevationPerDay is null || selectable.Contains(ChallengeMeasurement.Elevation));
+    }
+
     public static int CountDays(Challenge challenge, DateOnly today)
     {
         return CountTrainingDays(challenge, [], today);

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Reactive.Subjects;
 using Microsoft.EntityFrameworkCore;
+using Tevling.Strava;
 using Tevling.Utils;
 
 namespace Tevling.Services;
@@ -565,6 +566,44 @@ public class ChallengeService(
                 MetersElevationPerDay = goal.MetersElevationPerDay,
                 CaloriesPerDay = goal.CaloriesPerDay,
             });
+    }
+
+    // The daily goal and rest days are locked, but the athlete may change which activities count
+    public async Task UpdateGoalActivityTypesAsync(
+        int athleteId,
+        int challengeId,
+        ICollection<ActivityType> activityTypes,
+        CancellationToken ct = default)
+    {
+        await using DataContext dataContext = await dataContextFactory.CreateDbContextAsync(ct);
+
+        Challenge challenge = await dataContext.Challenges
+                .Include(c => c.Athletes)
+                .Include(c => c.Winner)
+                .Include(c => c.InvitedAthletes)
+                .Include(c => c.CreatedBy)
+                .Include(c => c.Goals)
+                .AsSplitQuery()
+                .AsTracking()
+                .FirstOrDefaultAsync(c => c.Id == challengeId, ct) ??
+            throw new Exception($"Challenge ID {challengeId} not found");
+
+        ChallengeGoal? goal = challenge.Goals!.FirstOrDefault(g => g.AthleteId == athleteId);
+
+        if (goal == null || challenge.Athletes!.All(a => a.Id != athleteId))
+            throw new InvalidOperationException($"Athlete ID {athleteId} has not joined challenge ID {challengeId}");
+
+        // Changing afterwards would move tickets around before the draw
+        if (challenge.HasEnded(timeProvider.GetUtcNow()))
+            throw new InvalidOperationException($"Challenge ID {challengeId} has ended");
+
+        if (!DailyGoalRules.AreValidActivityTypes(challenge, goal, activityTypes))
+            throw new InvalidOperationException("The activity types cannot be used with this goal");
+
+        goal.ActivityTypes = [.. activityTypes.Distinct()];
+        await dataContext.SaveChangesAsync(ct);
+
+        _challengeFeed.OnNext(new FeedUpdate<Challenge> { Item = challenge, Action = FeedAction.Update });
     }
 
     public async Task<Challenge> LeaveChallengeAsync(int athleteId, int challengeId, CancellationToken ct = default)
