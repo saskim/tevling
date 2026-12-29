@@ -1,3 +1,5 @@
+using Tevling.Strava;
+
 namespace Tevling.Pages;
 
 public partial class ChallengeDetails : ComponentBase
@@ -14,6 +16,7 @@ public partial class ChallengeDetails : ComponentBase
     [SupplyParameterFromQuery] public string? Tab { get; set; }
 
     private bool _loaded;
+    private bool _changeRejected;
     private int _athleteId;
     private string _tab = CalendarTab;
     private Challenge? _challenge;
@@ -38,7 +41,13 @@ public partial class ChallengeDetails : ComponentBase
     {
         _tab = Tab == LeaderboardTab ? LeaderboardTab : CalendarTab;
         _athleteId = (await AuthenticationService.GetCurrentAthleteAsync()).Id;
+        if (_challenge?.Id != Id) _changeRejected = false;
 
+        await Load();
+    }
+
+    private async Task Load()
+    {
         Challenge? challenge = await ChallengeService.GetChallengeByIdAsync(Id);
         _challenge = challenge != null && CanSee(challenge) ? challenge : null;
         _standings = _challenge is null ? [] : await ChallengeService.GetDailyGoalStandingsAsync(Id);
@@ -57,6 +66,24 @@ public partial class ChallengeDetails : ComponentBase
     private string TabName(string tab)
     {
         return Loc[tab == CalendarTab ? "MyCalendar" : "Leaderboard"];
+    }
+
+    private async Task ChangeActivityTypes(ICollection<ActivityType> types)
+    {
+        int challengeId = Id;
+
+        try
+        {
+            await ChallengeService.UpdateGoalActivityTypesAsync(_athleteId, challengeId, types);
+            _changeRejected = false;
+        }
+        catch (InvalidOperationException)
+        {
+            // Ended or left since the page was opened; reloading shows the current state
+            _changeRejected = challengeId == Id;
+        }
+
+        await Load();
     }
 
     private async Task Leave()

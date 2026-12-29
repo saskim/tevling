@@ -186,6 +186,104 @@ public class ChallengeDetailsTests : BunitContext
     }
 
     [Fact]
+    public void Participant_should_be_able_to_change_activity_types()
+    {
+        Challenge challenge = Challenge();
+        challenge.ActivityTypes = [ActivityType.Run, ActivityType.Ride];
+        Setup(challenge, Me);
+        IRenderedComponent<ChallengeDetails> cut = RenderPage();
+
+        cut.Find("button.change-types").Click();
+        cut.Find("button.activity-type[data-type='Ride']").Click();
+        cut.Find("button.save-types").Click();
+
+        _challengeService.Received().UpdateGoalActivityTypesAsync(
+            Me,
+            5,
+            Arg.Is<ICollection<ActivityType>>(
+                types => types.SequenceEqual(new[] { ActivityType.Run, ActivityType.Ride })),
+            Arg.Any<CancellationToken>());
+        cut.FindAll("button.save-types").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Rejected_change_of_activity_types_should_be_reported_until_a_save_succeeds()
+    {
+        Setup(Challenge(), Me);
+        RejectNextSave(Task.FromException(new InvalidOperationException()));
+        IRenderedComponent<ChallengeDetails> cut = RenderPage();
+
+        SaveActivityTypes(cut);
+
+        cut.Find(".save-error").TextContent.Trim().ShouldBe(PageText("NotSaved"));
+        _challengeService.Received(2).GetDailyGoalStandingsAsync(5, Arg.Any<CancellationToken>());
+
+        SaveActivityTypes(cut);
+
+        cut.FindAll(".save-error").ShouldBeEmpty();
+        _challengeService.Received(3).GetDailyGoalStandingsAsync(5, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public void Rejected_change_should_not_follow_to_another_challenge()
+    {
+        Setup(Challenge(), Me);
+        RejectNextSave(Task.FromException(new InvalidOperationException()));
+        IRenderedComponent<ChallengeDetails> cut = RenderPage();
+        SaveActivityTypes(cut);
+        Challenge other = Challenge();
+        other.Id = 6;
+        _challengeService.GetChallengeByIdAsync(6, Arg.Any<CancellationToken>()).Returns(other);
+
+        cut.Render(p => p.Add(c => c.Id, 6));
+
+        cut.FindAll(".save-error").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Change_rejected_after_leaving_the_page_should_not_be_reported_on_another_challenge()
+    {
+        Setup(Challenge(), Me);
+        TaskCompletionSource save = new();
+        RejectNextSave(save.Task);
+        IRenderedComponent<ChallengeDetails> cut = RenderPage();
+        SaveActivityTypes(cut);
+        Challenge other = Challenge();
+        other.Id = 6;
+        _challengeService.GetChallengeByIdAsync(6, Arg.Any<CancellationToken>()).Returns(other);
+        cut.Render(p => p.Add(c => c.Id, 6));
+
+        await cut.InvokeAsync(() => save.SetException(new InvalidOperationException()));
+
+        cut.FindAll(".save-error").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Activity_types_should_not_be_saved_without_any_type()
+    {
+        Setup(Challenge(), Me);
+        IRenderedComponent<ChallengeDetails> cut = RenderPage();
+
+        cut.Find("button.change-types").Click();
+        cut.Find("button.activity-type[data-type='Run']").Click();
+
+        cut.Find("button.save-types").HasAttribute("disabled").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Ended_challenge_should_not_offer_to_change_activity_types()
+    {
+        Challenge challenge = Challenge();
+        challenge.End = new DateTimeOffset(2026, 12, 13, 0, 0, 0, TimeSpan.FromHours(1));
+        Setup(challenge, Me);
+
+        IRenderedComponent<ChallengeDetails> cut = RenderPage();
+
+        cut.FindAll(".counts-types").ShouldHaveSingleItem();
+        cut.FindAll("button.change-types").ShouldBeEmpty();
+    }
+
+    [Fact]
     public void First_day_should_be_selected_before_start()
     {
         Challenge challenge = Challenge();
@@ -256,6 +354,29 @@ public class ChallengeDetailsTests : BunitContext
     private IRenderedComponent<ChallengeDetails> RenderPage()
     {
         return Render<ChallengeDetails>(p => p.Add(c => c.Id, 5));
+    }
+
+    // Only the first save gets the given result, later saves succeed
+    private void RejectNextSave(Task result)
+    {
+        _challengeService
+            .UpdateGoalActivityTypesAsync(
+                Me,
+                5,
+                Arg.Any<ICollection<ActivityType>>(),
+                Arg.Any<CancellationToken>())
+            .Returns(result, Task.CompletedTask);
+    }
+
+    private static void SaveActivityTypes(IRenderedComponent<ChallengeDetails> cut)
+    {
+        cut.Find("button.change-types").Click();
+        cut.Find("button.save-types").Click();
+    }
+
+    private string PageText(string key)
+    {
+        return Services.GetRequiredService<IStringLocalizer<ChallengeDetails>>()[key];
     }
 
     private string CalendarText(string key)

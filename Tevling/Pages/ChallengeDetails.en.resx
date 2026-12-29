@@ -31,6 +31,9 @@
     <data name="RankingInfo" xml:space="preserve">
         <value>Ranked by share of training days completed so far. Rest days are not counted. Days before joining count as completed if the activities reach the goal. If tied, the longest streak wins.</value>
     </data>
+    <data name="NotSaved" xml:space="preserve">
+        <value>The change was not saved.</value>
+    </data>
     <data name="NotFound" xml:space="preserve">
         <value>Challenge ID {0} not found.</value>
     </data>

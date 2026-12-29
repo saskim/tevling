@@ -1,0 +1,69 @@
+@using Tevling.Shared
+@using Tevling.Strava
+@inject IStringLocalizer<GoalActivityTypes> Loc
+@inject ActivityTypeTranslator ActivityTypeTranslator
+
+<div class="counts-types">
+    <p class="mb-1">@Loc["CountsFor"]</p>
+
+    @if (_types is null)
+    {
+        <div class="d-flex flex-wrap align-items-center cg-1 rg-1">
+            @foreach (ActivityType type in Goal.ActivityTypes)
+            {
+                <span class="badge bg-primary">@ActivityTypeTranslator.Translate(type)</span>
+            }
+        </div>
+        @if (CanChange)
+        {
+            <button type="button" class="btn btn-link px-0 change-types" @onclick="Edit">
+                <i class="bi bi-pencil me-1" aria-hidden="true"></i>@Loc["Change"]
+            </button>
+        }
+    }
+    else
+    {
+        @if (Challenge.ActivityTypes.Count == 0)
+        {
+            <div class="mb-2">
+                <DropdownSearch Items="@AllowedTypes" T="ActivityType"
+                                DisplayFunc="@ActivityTypeTranslator.Translate"
+                                SelectedItems="@_types"
+                                SelectedItemsChanged="types => _types = types">
+                </DropdownSearch>
+            </div>
+        }
+        <div class="d-flex flex-wrap column-gap-2 row-gap-1">
+            @foreach (ActivityType type in _types)
+            {
+                <button type="button" class="btn btn-primary activity-type" data-type="@type"
+                        @onclick="() => _types = _types.Where(t => t != type).ToList()">
+                    @ActivityTypeTranslator.Translate(type)<i class="bi bi-x ms-1" aria-hidden="true"></i>
+                </button>
+            }
+            @if (Challenge.ActivityTypes.Count > 0)
+            {
+                foreach (ActivityType type in AllowedTypes.Where(t => !_types.Contains(t)))
+                {
+                    <button type="button" class="btn btn-outline-primary activity-type" data-type="@type"
+                            @onclick="() => _types = [.. _types, type]">
+                        <i class="bi bi-plus me-1" aria-hidden="true"></i>@ActivityTypeTranslator.Translate(type)
+                    </button>
+                }
+            }
+        </div>
+
+        <small class="d-block mt-2 text-body-secondary">@Loc["AllDays"]</small>
+        @if (!IsValid)
+        {
+            <small class="d-block mt-1 text-danger">@Loc[_types.Count == 0 ? "ChooseOne" : "NeedsDistance"]</small>
+        }
+
+        <div class="d-flex column-gap-3 mt-2">
+            <button type="button" class="btn btn-primary save-types" disabled="@(!IsValid)" @onclick="Save">
+                @Loc["Save"]
+            </button>
+            <button type="button" class="btn btn-secondary" @onclick="() => _types = null">@Loc["Cancel"]</button>
+        </div>
+    }
+</div>

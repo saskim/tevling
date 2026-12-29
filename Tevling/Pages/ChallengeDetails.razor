@@ -12,6 +12,11 @@
         @challenge.Start.ToString("d") - @challenge.End.ToString("d") · @Loc["DailyGoal"]@GoalSubtitle
     </p>
 
+    @if (_changeRejected)
+    {
+        <div class="alert alert-warning save-error" role="alert">@Loc["NotSaved"]</div>
+    }
+
     if (Own is { } participant)
     {
         <div class="mb-4">
@@ -21,9 +26,9 @@
 
         if (_tab == CalendarTab)
         {
-            <DailyGoalCalendar Progress="participant.Progress" Placement="Placement"
+            <DailyGoalCalendar Challenge="challenge" Progress="participant.Progress" Placement="Placement"
                                Participants="_standings.Count" IsAdvent="IsAdvent" CanLeave="CanLeave"
-                               OnLeave="Leave" />
+                               OnLeave="Leave" OnActivityTypesChanged="ChangeActivityTypes" />
         }
     }
 
