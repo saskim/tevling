@@ -98,7 +98,7 @@
         <value>Alle dagene som gjenstår, er hviledager. Velg færre hviledager.</value>
     </data>
     <data name="Locked" xml:space="preserve">
-        <value>Valgene kan ikke endres etter at du har blitt med.</value>
+        <value>Målet og hviledagene kan ikke endres etter at du har blitt med. Økttypene kan du endre.</value>
     </data>
     <data name="EarlierDays" xml:space="preserve">
         <value>Dager som er passert, teller også hvis øktene dine når målet.</value>

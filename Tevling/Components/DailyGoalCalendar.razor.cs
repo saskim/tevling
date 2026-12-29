@@ -1,13 +1,17 @@
+using Tevling.Strava;
+
 namespace Tevling.Components;
 
 public partial class DailyGoalCalendar : ComponentBase
 {
+    [Parameter] public Challenge Challenge { get; set; } = null!;
     [Parameter] public DailyGoalProgress Progress { get; set; } = null!;
     [Parameter] public int Placement { get; set; }
     [Parameter] public int Participants { get; set; }
     [Parameter] public bool IsAdvent { get; set; }
     [Parameter] public bool CanLeave { get; set; }
     [Parameter] public EventCallback OnLeave { get; set; }
+    [Parameter] public EventCallback<ICollection<ActivityType>> OnActivityTypesChanged { get; set; }
 
     private int? _selectedNumber;
 

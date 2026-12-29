@@ -31,6 +31,9 @@
     <data name="RankingInfo" xml:space="preserve">
         <value>Rangert etter andel av treningsdagene som er fullført til nå. Hviledager teller ikke med. Dager før man ble med, teller som fullført hvis øktene når målet. Ved lik andel går den med flest på rad foran.</value>
     </data>
+    <data name="NotSaved" xml:space="preserve">
+        <value>Endringen ble ikke lagret.</value>
+    </data>
     <data name="NotFound" xml:space="preserve">
         <value>Konkurranse ID {0} finnes ikke.</value>
     </data>

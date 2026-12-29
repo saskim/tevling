@@ -98,7 +98,7 @@
         <value>All remaining days are rest days. Choose fewer rest days.</value>
     </data>
     <data name="Locked" xml:space="preserve">
-        <value>Your choices cannot be changed after you join.</value>
+        <value>Your goal and rest days cannot be changed after joining. Activity types can be changed.</value>
     </data>
     <data name="EarlierDays" xml:space="preserve">
         <value>Days that have passed also count if your activities reach the goal.</value>

@@ -103,11 +103,9 @@
             <StatsCard Stat="@Loc["Placement"]" Value="@string.Format(Loc["PlacementOf"], Placement, Participants)" />
         </div>
 
-        <div class="d-flex flex-wrap cg-1 rg-1 mt-4">
-            @foreach (ActivityType type in Progress.Goal.ActivityTypes)
-            {
-                <span class="badge bg-primary">@ActivityTypeTranslator.Translate(type)</span>
-            }
+        <div class="mt-4">
+            <GoalActivityTypes Challenge="Challenge" Goal="Progress.Goal" CanChange="CanLeave"
+                               OnSave="types => OnActivityTypesChanged.InvokeAsync(types)" />
         </div>
 
         @if (CanLeave)
