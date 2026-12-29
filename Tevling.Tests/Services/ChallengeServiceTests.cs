@@ -267,6 +267,68 @@ public class ChallengeServiceTests
             () => sut.JoinChallengeAsync(athleteId, challengeId, Goal(), ct));
     }
 
+    [Fact]
+    public async Task UpdateGoalActivityTypesAsync_should_count_new_types_on_all_days()
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        InMemoryDataContextFactory factory = new();
+        (int challengeId, int athleteId) = await SeedDailyChallenge(factory);
+        await AddRuns(factory, athleteId, 1, 2);
+        ChallengeService sut = CreateSut(factory);
+        ChallengeGoalFormModel goal = Goal();
+        goal.ActivityTypes = [ActivityType.Yoga];
+        goal.RestDays = [DayOfWeek.Sunday];
+        await sut.JoinChallengeAsync(athleteId, challengeId, goal, ct);
+
+        await sut.UpdateGoalActivityTypesAsync(athleteId, challengeId, [ActivityType.Yoga, ActivityType.Run], ct);
+
+        ChallengeGoal stored = (await sut.GetGoalAsync(athleteId, challengeId, ct))!;
+        stored.ActivityTypes.ShouldBe([ActivityType.Yoga, ActivityType.Run]);
+        stored.MinutesPerDay.ShouldBe(30);
+        stored.RestDays.ShouldBe([DayOfWeek.Sunday]);
+        (await sut.GetDailyGoalStandingsAsync(challengeId, ct)).ShouldHaveSingleItem()
+            .Progress.CompletedDays.ShouldBe(2);
+    }
+
+    [Theory]
+    [InlineData("no types")]
+    [InlineData("type not allowed")]
+    [InlineData("no distance for a distance goal")]
+    [InlineData("has left")]
+    [InlineData("ended")]
+    public async Task UpdateGoalActivityTypesAsync_should_reject(string reason)
+    {
+        CancellationToken ct = TestContext.Current.CancellationToken;
+        InMemoryDataContextFactory factory = new();
+        (int challengeId, int athleteId) = await SeedDailyChallenge(
+            factory,
+            c =>
+            {
+                c.GoalMeasurements = [ChallengeMeasurement.Distance];
+                c.ActivityTypes = [ActivityType.Run, ActivityType.Ride, ActivityType.Yoga];
+            });
+        ChallengeService sut = CreateSut(factory);
+        await sut.JoinChallengeAsync(
+            athleteId,
+            challengeId,
+            new ChallengeGoalFormModel { ActivityTypes = [ActivityType.Run], KilometersPerDay = 3 },
+            ct);
+        if (reason == "has left") await sut.LeaveChallengeAsync(athleteId, challengeId, ct);
+        if (reason == "ended") sut = CreateSut(factory, new DateTimeOffset(2026, 12, 25, 11, 0, 0, TimeSpan.Zero));
+        ActivityType[] types = reason switch
+        {
+            "no types" => [],
+            "type not allowed" => [ActivityType.Swim],
+            "no distance for a distance goal" => [ActivityType.Yoga],
+            _ => [ActivityType.Ride],
+        };
+
+        await Should.ThrowAsync<InvalidOperationException>(
+            () => sut.UpdateGoalActivityTypesAsync(athleteId, challengeId, types, ct));
+
+        (await sut.GetGoalAsync(athleteId, challengeId, ct))!.ActivityTypes.ShouldBe([ActivityType.Run]);
+    }
+
     [Theory]
     [InlineData("type", false)]
     [InlineData("start", false)]

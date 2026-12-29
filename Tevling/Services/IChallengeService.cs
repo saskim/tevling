@@ -1,3 +1,5 @@
+using Tevling.Strava;
+
 namespace Tevling.Services;
 
 public interface IChallengeService
@@ -43,6 +45,12 @@ public interface IChallengeService
     Task<ChallengeGoal?> GetGoalAsync(int athleteId, int challengeId, CancellationToken ct = default);
 
     Task<Activity[]> GetRecentActivitiesAsync(int athleteId, CancellationToken ct = default);
+
+    Task UpdateGoalActivityTypesAsync(
+        int athleteId,
+        int challengeId,
+        ICollection<ActivityType> activityTypes,
+        CancellationToken ct = default);
 
     Task<Challenge> LeaveChallengeAsync(int athleteId, int challengeId, CancellationToken ct = default);
 
