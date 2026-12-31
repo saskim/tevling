@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Reactive.Subjects;
 using Microsoft.EntityFrameworkCore;
+using Tevling.Utils;
 
 namespace Tevling.Services;
 
@@ -52,7 +53,7 @@ public class ChallengeService(
             // TODO: Filter out outdated challenges when DB supports it
             //       (Time to switch to PostgreSQL?)
             // .Where(challenge => filter.IncludeOutdatedChallenges
-            //     || challenge.End.UtcDateTime.Date >= DateTimeOffset.UtcNow.Date)
+            //     || challenge.End > DateTimeOffset.UtcNow)
             .Where(
                 c => string.IsNullOrWhiteSpace(filter.SearchText) ||
                     // TODO: Use EF.Functions.ILike when switching to PostgreSQL
@@ -75,7 +76,7 @@ public class ChallengeService(
         // TODO: Filter this in query when DB supports it
         if (!filter.IncludeOutdatedChallenges)
         {
-            Challenge[] activeChallenges = [.. challenges.Where(c => c.End.UtcDateTime.Date >= DateTimeOffset.UtcNow.Date)];
+            Challenge[] activeChallenges = [.. challenges.Where(c => c.End > DateTimeOffset.UtcNow)];
             return activeChallenges;
         }
 
@@ -154,6 +155,8 @@ public class ChallengeService(
 
         logger.LogInformation("Adding new challenge: {Title}", newChallenge.Title);
 
+        string timeZoneId = ChallengePeriod.NormalizeTimeZoneId(newChallenge.TimeZoneId);
+
         foreach (Athlete athlete in newChallenge.InvitedAthletes)
             await dataContext.Entry(athlete).ReloadAsync(ct);
 
@@ -162,8 +165,9 @@ public class ChallengeService(
             {
                 Title = newChallenge.Title,
                 Description = newChallenge.Description,
-                Start = newChallenge.Start,
-                End = newChallenge.End,
+                Start = ChallengePeriod.GetStart(newChallenge.Start, timeZoneId),
+                End = ChallengePeriod.GetEnd(newChallenge.End, timeZoneId),
+                TimeZoneId = timeZoneId,
                 Measurement = newChallenge.Measurement,
                 ActivityTypes = newChallenge.ActivityTypes.ToList(),
                 IsPrivate = newChallenge.IsPrivate,
@@ -228,8 +232,9 @@ public class ChallengeService(
 
         challenge.Title = editChallenge.Title;
         challenge.Description = editChallenge.Description;
-        challenge.Start = editChallenge.Start;
-        challenge.End = editChallenge.End;
+        challenge.TimeZoneId = ChallengePeriod.NormalizeTimeZoneId(editChallenge.TimeZoneId);
+        challenge.Start = ChallengePeriod.GetStart(editChallenge.Start, challenge.TimeZoneId);
+        challenge.End = ChallengePeriod.GetEnd(editChallenge.End, challenge.TimeZoneId);
         challenge.Measurement = editChallenge.Measurement;
         challenge.ActivityTypes = editChallenge.ActivityTypes.ToList();
         challenge.IsPrivate = editChallenge.IsPrivate;
@@ -403,7 +408,7 @@ public class ChallengeService(
                 a =>
                     (challenge.ActivityTypes.Count == 0 || challenge.ActivityTypes.Contains(a.Details.Type)) &&
                     a.Details.StartDate >= challenge.Start &&
-                    a.Details.StartDate <= challenge.End);
+                    a.Details.StartDate < challenge.End);
 
             foreach (Activity? activity in challengeActivities)
                 switch (challenge.Measurement)

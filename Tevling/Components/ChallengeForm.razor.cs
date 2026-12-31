@@ -1,5 +1,6 @@
 using Tevling.Shared;
 using Tevling.Strava;
+using Tevling.Utils;
 using Athlete = Tevling.Model.Athlete;
 
 namespace Tevling.Components;
@@ -9,6 +10,7 @@ public partial class ChallengeForm : ComponentBase
     [Inject] private IAuthenticationService AuthenticationService { get; set; } = null!;
     [Inject] private IAthleteService AthleteService { get; set; } = null!;
     [Inject] private IChallengeService ChallengeService { get; set; } = null!;
+    [Inject] private IBrowserTime BrowserTime { get; set; } = null!;
 
     [Parameter] public string SubmitLabel { get; set; } = "Submit";
     [Parameter] public string CancelLabel { get; set; } = "Cancel";
@@ -30,11 +32,14 @@ public partial class ChallengeForm : ComponentBase
     private DropdownSearch<ActivityType>? _dropdownSearchRefActivityTypes;
     private DropdownSearch<Athlete>? _dropdownSearchRefAthletes;
     private Athlete Athlete { get; set; } = default!;
+    private string BrowserTimeZoneId { get; set; } = ChallengePeriod.DefaultTimeZoneId;
+    private DateOnly Today => ChallengePeriod.GetDate(DateTimeOffset.UtcNow, BrowserTimeZoneId);
     private static IEnumerable<ActivityType> ActivityTypes => Enum.GetValues(typeof(ActivityType)).Cast<ActivityType>();
     private static Func<Athlete, string> AthletesDisplayFunc => athlete => athlete.Name;
     protected override async Task OnInitializedAsync()
     {
         Athlete = await AuthenticationService.GetCurrentAthleteAsync();
+        BrowserTimeZoneId = ChallengePeriod.NormalizeTimeZoneId(await BrowserTime.GetTimeZoneId());
         ChallengeTemplate[] templates = await ChallengeService.GetChallengeTemplatesAsync(Athlete.Id);
         Templates = [.. templates];
         foreach (ChallengeTemplate challengeTemplate in templates)
@@ -77,8 +82,9 @@ public partial class ChallengeForm : ComponentBase
     {
         Challenge = new ChallengeFormModel
         {
-            Start = DateTimeOffset.Now,
-            End = DateTimeOffset.Now.AddMonths(1),
+            Start = Today,
+            End = Today.AddMonths(1),
+            TimeZoneId = EditChallenge?.TimeZoneId ?? BrowserTimeZoneId,
             CreatedBy = Athlete.Id,
             Title = template.Title,
             Description = template.Description,
@@ -174,8 +180,9 @@ public partial class ChallengeForm : ComponentBase
 
             Challenge.Title = EditChallenge.Title;
             Challenge.Description = EditChallenge.Description;
-            Challenge.Start = EditChallenge.Start;
-            Challenge.End = EditChallenge.End;
+            Challenge.Start = EditChallenge.StartDate;
+            Challenge.End = EditChallenge.EndDate;
+            Challenge.TimeZoneId = EditChallenge.TimeZoneId;
             Challenge.Measurement = EditChallenge.Measurement;
             Challenge.ActivityTypes = EditChallenge.ActivityTypes.ToList();
             Challenge.IsPrivate = EditChallenge.IsPrivate;
@@ -187,8 +194,9 @@ public partial class ChallengeForm : ComponentBase
         {
             Challenge = new ChallengeFormModel
             {
-                Start = DateTimeOffset.Now,
-                End = DateTimeOffset.Now.AddMonths(1),
+                Start = Today,
+                End = Today.AddMonths(1),
+                TimeZoneId = BrowserTimeZoneId,
                 CreatedBy = Athlete.Id,
             };
         }

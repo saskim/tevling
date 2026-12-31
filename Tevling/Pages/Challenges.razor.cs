@@ -248,7 +248,7 @@ public partial class Challenges : ComponentBase, IDisposable
                     c => _showAllChallenges ||
                         c.Athletes?.Any(athlete => athlete.Id == AthleteId) == true ||
                         c.CreatedById == AthleteId)
-                .Where(c => _showOutdatedChallenges || c.End.UtcDateTime.Date >= DateTimeOffset.UtcNow.Date)
+                .Where(c => _showOutdatedChallenges || c.End > DateTimeOffset.UtcNow)
                 .Where(
                     c =>
                         (_showTimeChallenges && c.Measurement == ChallengeMeasurement.Time) ||
