@@ -25,4 +25,7 @@
     <data name="Cancel" xml:space="preserve">
         <value>Avbryt</value>
     </data>
+    <data name="LockedByParticipants" xml:space="preserve">
+        <value>Noen har blitt med mens du redigerte. Type, datoer og rammer for dagsmål er nå låst og satt tilbake. Tittel og beskrivelse kan fortsatt lagres.</value>
+    </data>
 </root>

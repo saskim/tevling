@@ -21,7 +21,7 @@
         <div class="d-flex flex-wrap column-gap-4 rg-3 mb-3 challenge-list">
             @foreach (Challenge? challenge in ChallengeList)
             {
-                <ChallengeCard AthleteId="@AthleteId" Challenge="@challenge" />
+                <ChallengeCard @key="challenge!.Id" AthleteId="@AthleteId" Challenge="@challenge" />
             }
         </div>
 
@@ -42,6 +42,9 @@
             <label><input @bind="ShowElevationChallenges" class="form-check-input me-2" type="checkbox"/>@Loc["Elevation"]</label>
             <label><input @bind="ShowDistanceChallenges" class="form-check-input me-2" type="checkbox"/>@Loc["Distance"]</label>
             <label><input @bind="ShowCalorieChallenges" class="form-check-input me-2" type="checkbox"/>@Loc["Calories"]</label>
+            <FeatureGate FeatureFlag="FeatureFlag.DailyGoalChallenges">
+                <label><input @bind="ShowDailyGoalChallenges" class="form-check-input me-2" type="checkbox"/>@Loc["DailyGoal"]</label>
+            </FeatureGate>
         </div>
         <h4>@Loc["ActivityTypes"]</h4>
         <div class="d-flex flex-column row-gap-1 activity-types-selection">

@@ -9,6 +9,7 @@ public partial class Challenges : ComponentBase, IDisposable
     [Inject] private ILogger<Challenges> Logger { get; set; } = null!;
     [Inject] private IAuthenticationService AuthenticationService { get; set; } = null!;
     [Inject] private IChallengeService ChallengeService { get; set; } = null!;
+    [Inject] private TimeProvider TimeProvider { get; set; } = null!;
 
     private readonly Subject<string> _filterTextSubject = new();
     private readonly TimeSpan _filterTextThrottle = TimeSpan.FromMilliseconds(300);
@@ -28,6 +29,7 @@ public partial class Challenges : ComponentBase, IDisposable
     private bool _showElevationChallenges = true;
     private bool _showDistanceChallenges = true;
     private bool _showCalorieChallenges = true;
+    private bool _showDailyGoalChallenges = true;
     private ICollection<ActivityType> _activityTypes= [];
     private DropdownSearch<ActivityType>? _dropdownSearchRefActivityTypes;
     private static IEnumerable<ActivityType> ActivityTypes => Enum.GetValues<ActivityType>();
@@ -107,6 +109,16 @@ public partial class Challenges : ComponentBase, IDisposable
         }
     }
 
+    private bool ShowDailyGoalChallenges
+    {
+        get => _showDailyGoalChallenges;
+        set
+        {
+            _showDailyGoalChallenges = value;
+            OnFilterChange();
+        }
+    }
+
     private string FilterText
     {
         get => _filterText;
@@ -181,7 +193,8 @@ public partial class Challenges : ComponentBase, IDisposable
             _showElevationChallenges,
             _showDistanceChallenges,
             _showCalorieChallenges,
-            [.. _activityTypes]);
+            [.. _activityTypes],
+            IncludeDailyGoalChallenges: _showDailyGoalChallenges);
         Challenge[] challenges =
             await ChallengeService.GetChallengesAsync(AthleteId, filter, new Paging(_pageSize, _page), ct);
         AddChallenges(challenges);
@@ -219,6 +232,8 @@ public partial class Challenges : ComponentBase, IDisposable
 
     private void AddChallenges(params Challenge[] challenges)
     {
+        // Paging and the feed may give the same challenge twice
+        _challenges.RemoveAll(c => challenges.Any(added => added.Id == c.Id));
         _challenges.AddRange(challenges);
 
         UpdateChallenges();
@@ -250,8 +265,7 @@ public partial class Challenges : ComponentBase, IDisposable
                     c.Athletes?.Any(athlete => athlete.Id == AthleteId) == true ||
                     c.CreatedById == AthleteId))
 
-                .If(!_showOutdatedChallenges, x => x.Where(c =>
-                    c.End > DateTimeOffset.UtcNow))
+                .If(!_showOutdatedChallenges, x => x.Where(c => !c.IsOutdated(TimeProvider.GetUtcNow())))
 
                 .If(!_showTimeChallenges, x => x.Where(c =>
                     c.Measurement != ChallengeMeasurement.Time))
@@ -264,6 +278,9 @@ public partial class Challenges : ComponentBase, IDisposable
 
                 .If(!_showCalorieChallenges, x => x.Where(c =>
                     c.Measurement != ChallengeMeasurement.Calories))
+
+                .If(!_showDailyGoalChallenges, x => x.Where(c =>
+                    c.Measurement != ChallengeMeasurement.DailyGoal))
 
                 .If(_activityTypes.Count > 0, x => x.Where(c =>
                     _activityTypes.Intersect(c.ActivityTypes).Any()))

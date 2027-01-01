@@ -1,0 +1,31 @@
+@inject IStringLocalizer<DailyGoalSummary> Loc
+
+@if (_standing is { } standing)
+{
+    DailyGoalProgress progress = standing.Progress;
+    string daysCompleted = string.Format(Loc["DaysCompleted"], progress.CompletedDays, progress.TrainingDays);
+
+    <div class="d-flex flex-column flex-grow-1">
+        <span>
+            <i class="bi bi-flag me-1" aria-hidden="true"></i>
+            @string.Format(Loc["YourGoal"], GoalFormatter.Format(progress.Goal, Loc["Or"]))
+        </span>
+        <span class="mb-2">
+            <i class="bi bi-people-fill me-1" aria-hidden="true"></i>
+            @_participants @(_participants == 1 ? Loc["Participant"] : Loc["Participants"])
+        </span>
+        <div class="mb-3">
+            <DayStripe Days="progress.Days" Label="@daysCompleted" />
+        </div>
+        <span class="mb-1">@TodayText(progress)</span>
+        <div class="progress goal-progress mb-3">
+            <div class="progress-bar @(TodayShare(progress) >= 1 ? "goal-reached" : "")"
+                 style="width: @GoalFormatter.ToCssPercent(TodayShare(progress))"></div>
+        </div>
+        <FeatureGate FeatureFlag="FeatureFlag.DailyGoalChallenges">
+            <a class="btn btn-primary mt-auto" href="challenges/@Challenge.Id" @onclick:stopPropagation="true">
+                <i class="bi bi-calendar-check me-2" aria-hidden="true"></i>@Loc["OpenCalendar"]
+            </a>
+        </FeatureGate>
+    </div>
+}

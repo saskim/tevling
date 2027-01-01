@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <!--Data-->
+    <data name="WhichActivities" xml:space="preserve">
+        <value>Hvilke økter skal telle?</value>
+    </data>
+    <data name="RecentTypes" xml:space="preserve">
+        <value>Med pluss: typer du har trent de siste 30 dagene.</value>
+    </data>
+    <data name="AllowedBy" xml:space="preserve">
+        <value>Dette er typene {0} har åpnet for.</value>
+    </data>
+    <data name="ChooseRestDays" xml:space="preserve">
+        <value>Velg hviledager</value>
+    </data>
+    <data name="RestDaysInfo" xml:space="preserve">
+        <value>Inntil 3 faste ukedager der du ikke trenger å nå målet.</value>
+    </data>
+    <data name="ChooseGoal" xml:space="preserve">
+        <value>Velg ditt mål per dag</value>
+    </data>
+    <data name="RecentAverage" xml:space="preserve">
+        <value>De siste 30 dagene har du trent {0} per dag av disse typene.</value>
+    </data>
+    <data name="LittleData" xml:space="preserve">
+        <value>Du har trent lite av dette de siste 30 dagene, så vi foreslår en rolig start.</value>
+    </data>
+    <data name="NoData" xml:space="preserve">
+        <value>Vi fant ingen økter av disse typene de siste 30 dagene. Du kan importere tidligere aktiviteter på &lt;a href="profile"&gt;profilsiden&lt;/a&gt;.</value>
+    </data>
+    <data name="SameLevel" xml:space="preserve">
+        <value>Samme nivå</value>
+    </data>
+    <data name="SlightIncrease" xml:space="preserve">
+        <value>Litt økning (+10 %)</value>
+    </data>
+    <data name="MoreIncrease" xml:space="preserve">
+        <value>Mer økning (+20 %)</value>
+    </data>
+    <data name="EasyStart" xml:space="preserve">
+        <value>Rolig start</value>
+    </data>
+    <data name="SlightlyMore" xml:space="preserve">
+        <value>Litt mer</value>
+    </data>
+    <data name="EvenMore" xml:space="preserve">
+        <value>Enda litt mer</value>
+    </data>
+    <data name="OwnGoal" xml:space="preserve">
+        <value>Eget mål</value>
+    </data>
+    <data name="ChangeInPercent" xml:space="preserve">
+        <value>Endring i prosent</value>
+    </data>
+    <data name="SetGoalIn" xml:space="preserve">
+        <value>Sett mål i</value>
+    </data>
+    <data name="GoalTime" xml:space="preserve">
+        <value>Tid</value>
+    </data>
+    <data name="GoalDistance" xml:space="preserve">
+        <value>Distanse</value>
+    </data>
+    <data name="GoalElevation" xml:space="preserve">
+        <value>Høydemeter</value>
+    </data>
+    <data name="GoalCalories" xml:space="preserve">
+        <value>Kcal</value>
+    </data>
+    <data name="AnyGoal" xml:space="preserve">
+        <value>Har du flere mål, holder det å nå ett av dem.</value>
+    </data>
+    <data name="PerDay" xml:space="preserve">
+        <value>{0} per dag</value>
+    </data>
+    <data name="TotalOnDays" xml:space="preserve">
+        <value>{0} på {1} treningsdager</value>
+    </data>
+    <data name="Rule" xml:space="preserve">
+        <value>Dagen er fullført når du har trent {0} med {1}. Flere økter samme dag legges sammen.</value>
+    </data>
+    <data name="SetGoal" xml:space="preserve">
+        <value>Sett et mål for å bli med.</value>
+    </data>
+    <data name="NoTrainingDays" xml:space="preserve">
+        <value>Alle dagene som gjenstår, er hviledager. Velg færre hviledager.</value>
+    </data>
+    <data name="Locked" xml:space="preserve">
+        <value>Målet og hviledagene kan ikke endres etter at du har blitt med. Økttypene kan du endre.</value>
+    </data>
+    <data name="EarlierDays" xml:space="preserve">
+        <value>Dager som er passert, teller også hvis øktene dine når målet.</value>
+    </data>
+    <data name="JoinAgainInfo" xml:space="preserve">
+        <value>Du har vært med før og fortsetter med de samme valgene.</value>
+    </data>
+    <data name="Or" xml:space="preserve">
+        <value>eller</value>
+    </data>
+    <data name="And" xml:space="preserve">
+        <value>og</value>
+    </data>
+    <data name="FirstDayInfo" xml:space="preserve">
+        <value>Første dag er alltid en treningsdag.</value>
+    </data>
+</root>

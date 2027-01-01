@@ -14,6 +14,7 @@ public class ChallengeFormModel
     public string TimeZoneId { get; set; } = ChallengePeriod.DefaultTimeZoneId;
     public ChallengeMeasurement Measurement { get; set; }
     [Range(0, double.MaxValue)] public float? IndividualGoal { get; set; }
+    public IList<ChallengeMeasurement> GoalMeasurements { get; set; } = [];
     public ICollection<ActivityType> ActivityTypes { get; set; } = [];
     public bool IsPrivate { get; set; }
     public ICollection<Athlete> InvitedAthletes { get; set; } = [];

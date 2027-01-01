@@ -25,4 +25,31 @@ public class Challenge
     public Athlete? Winner { get; set; }
     public ICollection<Athlete>? Athletes { get; set; }
     public ICollection<Athlete>? InvitedAthletes { get; set; }
+    public IList<ChallengeMeasurement> GoalMeasurements { get; set; } = [];
+    public ICollection<ChallengeGoal>? Goals { get; set; }
+
+    // The date at this time in the time zone of the challenge
+    public DateOnly GetDate(DateTimeOffset time)
+    {
+        return ChallengePeriod.GetDate(time, TimeZoneId);
+    }
+
+    // The first day is a training day for everyone, also when its weekday is one of the rest days
+    public bool IsRestDay(ICollection<DayOfWeek> restDays, DateOnly date)
+    {
+        return date != StartDate && restDays.Contains(date.DayOfWeek);
+    }
+
+    public bool HasEnded(DateTimeOffset now)
+    {
+        return End <= now;
+    }
+
+    public bool IsOutdated(DateTimeOffset now)
+    {
+        // A daily goal stays one day after it has ended, so the result and the winner can be seen
+        return Measurement == ChallengeMeasurement.DailyGoal
+            ? GetDate(now) > EndDate.AddDays(1)
+            : HasEnded(now);
+    }
 }

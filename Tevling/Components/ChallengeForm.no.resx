@@ -121,4 +121,37 @@
     <data name="SelectGroupsToDelete" xml:space="preserve">
         <value>Velg gruppe(r) som skal slettes:</value>
     </data>
+    <data name="DailyGoal" xml:space="preserve">
+        <value>Dagsmål</value>
+    </data>
+    <data name="DailyGoalInfo" xml:space="preserve">
+        <value>Hver deltaker setter sitt eget mål per dag. Deltakerne velger økter og mål selv når de blir med. Den som fullfører størst andel av treningsdagene sine, ligger øverst.</value>
+    </data>
+    <data name="GoalMeasurementsHeading" xml:space="preserve">
+        <value>Deltakerne kan sette mål i</value>
+    </data>
+    <data name="GoalTime" xml:space="preserve">
+        <value>Tid</value>
+    </data>
+    <data name="GoalDistance" xml:space="preserve">
+        <value>Distanse</value>
+    </data>
+    <data name="GoalElevation" xml:space="preserve">
+        <value>Høydemeter</value>
+    </data>
+    <data name="GoalCalories" xml:space="preserve">
+        <value>Kcal</value>
+    </data>
+    <data name="ChooseGoalMeasurement" xml:space="preserve">
+        <value>Velg minst én.</value>
+    </data>
+    <data name="AllowedActivityTypes" xml:space="preserve">
+        <value>Deltakerne kan velge blant</value>
+    </data>
+    <data name="AllDistanceActivities" xml:space="preserve">
+        <value>Alle aktiviteter med distanse</value>
+    </data>
+    <data name="LockedInfo" xml:space="preserve">
+        <value>Type, datoer og hva deltakerne kan velge mellom, kan ikke endres etter at noen har blitt med. Nye deltakere setter fortsatt sine egne mål.</value>
+    </data>
 </root>

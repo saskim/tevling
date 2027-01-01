@@ -1,0 +1,6 @@
+<div class="day-stripe" role="img" aria-label="@Label">
+    @foreach (DailyGoalDay day in Days)
+    {
+        <i class="@day.Status.ToString().ToLowerInvariant()"></i>
+    }
+</div>

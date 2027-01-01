@@ -20,34 +20,60 @@
             <div class="form-row mb-5">
                 <label class="me-4">
                     @Loc["Start"]
-                    <InputDate @bind-Value="@Challenge.Start" Type="InputDateType.Date"
+                    <InputDate @bind-Value="@Challenge.Start" Type="InputDateType.Date" disabled="@IsLocked"
                                max="@Challenge.End.ToString("yyyy-MM-dd")" class="form-control" />
                 </label>
                 <label>
                     @Loc["End"]
-                    <InputDate @bind-Value="@Challenge.End" Type="InputDateType.Date"
+                    <InputDate @bind-Value="@Challenge.End" Type="InputDateType.Date" disabled="@IsLocked"
                                min="@Challenge.Start.ToString("yyyy-MM-dd")" class="form-control" />
                 </label>
             </div>
-            <div class="form-row mb-5 d-flex column-gap-5">
+            @if (IsLocked)
+            {
+                <p class="text-body-secondary">@Loc["LockedInfo"]</p>
+            }
+            <div class="form-row mb-5 d-flex flex-wrap column-gap-5 row-gap-3">
                 <div>
                     <h5 class="mb-3">@Loc["ChallengeType"]</h5>
-                    <InputRadioGroup @bind-Value="@Challenge.Measurement">
+                    <InputRadioGroup @bind-Value="@Challenge.Measurement" @bind-Value:after="OnMeasurementChanged">
                         @foreach (ChallengeMeasurement measurement in Enum.GetValues<ChallengeMeasurement>())
                         {
+                            if (measurement == ChallengeMeasurement.DailyGoal)
+                            {
+                                if (CanUseDailyGoal)
+                                {
+                                    <FeatureGate FeatureFlag="FeatureFlag.DailyGoalChallenges">
+                                        <div>
+                                            <InputRadio Value="@measurement" class="me-2 form-check-input" disabled="@IsLocked" /><label>@Loc[measurement.ToString()]</label>
+                                        </div>
+                                    </FeatureGate>
+                                }
+                                continue;
+                            }
                             <div>
-                                <InputRadio Value="@measurement" class="me-2 form-check-input" /><label>@Loc[measurement.ToString()]</label>
+                                <InputRadio Value="@measurement" class="me-2 form-check-input" disabled="@IsLocked" /><label>@Loc[measurement.ToString()]</label>
                             </div>
                         }
                     </InputRadioGroup>
                 </div>
-                <div>
-                    <h5 class="mb-3">@Loc["IndividualGoal"]</h5>
-                    <div class="input-group">
-                        <InputNumber @bind-Value="@Challenge.IndividualGoal" class="form-control" step="@GoalStep" min="0" />
-                        <span class="input-group-text">@GoalUnitLabel</span>
+                @if (IsDailyGoal)
+                {
+                    <div class="daily-goal-info">
+                        <h5 class="mb-3">@Loc["DailyGoal"]</h5>
+                        <p>@Loc["DailyGoalInfo"]</p>
                     </div>
-                </div>
+                }
+                else
+                {
+                    <div class="individual-goal">
+                        <h5 class="mb-3">@Loc["IndividualGoal"]</h5>
+                        <div class="input-group">
+                            <InputNumber @bind-Value="@Challenge.IndividualGoal" class="form-control" step="@GoalStep" min="0" />
+                            <span class="input-group-text">@GoalUnitLabel</span>
+                        </div>
+                    </div>
+                }
             </div>
             <div class="form-row mb-5 d-flex column-gap-5">
                 <div>
@@ -62,23 +88,54 @@
                     </InputRadioGroup>
                 </div>
             </div>
-            <div class="form-row mb-2 activity-types-selection">
-                <h5 class="mb-3">@Loc["ActivityTypes"]</h5>
-                <div class="mb-3">
-                    <DropdownSearch Items="@ActivityTypes" T="ActivityType"
-                                    DisplayFunc="@ActivityTypeTranslator.Translate"
-                                    @bind-SelectedItems="@Challenge.ActivityTypes"
-                                    @ref="_dropdownSearchRefActivityTypes">
-                    </DropdownSearch>
+            @if (IsDailyGoal)
+            {
+                <div class="form-row mb-5">
+                    <h5 class="mb-3">@Loc["GoalMeasurementsHeading"]</h5>
+                    @foreach (ChallengeMeasurement measurement in GoalMeasurementOptions)
+                    {
+                        <div>
+                            <label>
+                                <input type="checkbox" name="goal-measurement" value="@measurement" class="form-check-input me-2"
+                                       checked="@Challenge.GoalMeasurements.Contains(measurement)" disabled="@IsLocked"
+                                       @onchange="e => SetGoalMeasurement(measurement, e.Value is true)" />@Loc[$"Goal{measurement}"]
+                            </label>
+                        </div>
+                    }
+                    @if (Challenge.GoalMeasurements.Count == 0)
+                    {
+                        <div class="text-danger goal-measurement-error">@Loc["ChooseGoalMeasurement"]</div>
+                    }
                 </div>
+            }
+            <div class="form-row mb-2 activity-types-selection">
+                <h5 class="mb-3">@Loc[IsDailyGoal ? "AllowedActivityTypes" : "ActivityTypes"]</h5>
+                @if (!IsLocked)
+                {
+                    <div class="mb-3">
+                        @* The dropdown only reads Items when created, so it is recreated when the items change *@
+                        <DropdownSearch @key="NeedsDistance" Items="@ActivityTypes" T="ActivityType"
+                                        DisplayFunc="@ActivityTypeTranslator.Translate"
+                                        @bind-SelectedItems="@Challenge.ActivityTypes"
+                                        @ref="_dropdownSearchRefActivityTypes">
+                        </DropdownSearch>
+                    </div>
+                }
                 <div class="mb-5">
                     @if (Challenge.ActivityTypes.Count == 0)
                     {
-                        <a type="button" class="btn btn-primary selected-activity-type py-1">@Loc["AllActivities"]</a>
+                        <a type="button" class="btn btn-primary selected-activity-type py-1">
+                            @Loc[NeedsDistance ? "AllDistanceActivities" : "AllActivities"]
+                        </a>
                     }
-                    <div class="d-flex flex-wrap column-gap-2 row-gap-1">
+                    <div class="d-flex flex-wrap column-gap-2 row-gap-1 selected-activity-types">
                         @foreach (ActivityType item in Challenge.ActivityTypes)
                         {
+                            if (IsLocked)
+                            {
+                                <span class="btn btn-primary selected-activity-type">@ActivityTypeTranslator.Translate(item)</span>
+                                continue;
+                            }
                             <a @onclick="() => DeselectActivityType(item)" type="button" class="btn btn-primary selected-activity-type">
                                 @ActivityTypeTranslator.Translate(item)<i class="bi bi-x ms-1"></i>
                             </a>
@@ -87,11 +144,13 @@
                 </div>
                 <h5 class="mb-3">@Loc["Templates"]</h5>
                 <div class="mb-5">
-                    <select class="form-select mb-3" @onchange="e => LoadSelectedTemplate(e.Value)">
+                    <select class="form-select mb-3" disabled="@IsLocked" @onchange="e => LoadSelectedTemplate(e.Value)">
                         <option value="">@Loc["SelectTemplate"]</option>
                         @for (int i = 0; i < Templates.Count; i++)
                         {
-                            <option value="@i">@Templates[i].Title</option>
+                            <option value="@i" disabled="@(!CanLoad(Templates[i]))">
+                                @Templates[i].Title
+                            </option>
                         }
                     </select>
                     <div class="form-row">

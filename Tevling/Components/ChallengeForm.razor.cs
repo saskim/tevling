@@ -1,3 +1,4 @@
+using Microsoft.FeatureManagement;
 using Tevling.Shared;
 using Tevling.Strava;
 using Tevling.Utils;
@@ -11,6 +12,7 @@ public partial class ChallengeForm : ComponentBase
     [Inject] private IAthleteService AthleteService { get; set; } = null!;
     [Inject] private IChallengeService ChallengeService { get; set; } = null!;
     [Inject] private IBrowserTime BrowserTime { get; set; } = null!;
+    [Inject] private IFeatureManager FeatureManager { get; set; } = null!;
 
     [Parameter] public string SubmitLabel { get; set; } = "Submit";
     [Parameter] public string CancelLabel { get; set; } = "Cancel";
@@ -29,12 +31,31 @@ public partial class ChallengeForm : ComponentBase
     private Dictionary<int, bool> ChallengeGroupsSelectedForDeletion { get; set; } = [];
     
     private const int MaximumSuggestions = 10;
+    private Challenge? _loadedChallenge;
+    private bool _dailyGoalEnabled;
     private DropdownSearch<ActivityType>? _dropdownSearchRefActivityTypes;
     private DropdownSearch<Athlete>? _dropdownSearchRefAthletes;
     private Athlete Athlete { get; set; } = default!;
     private string BrowserTimeZoneId { get; set; } = ChallengePeriod.DefaultTimeZoneId;
     private DateOnly Today => ChallengePeriod.GetDate(DateTimeOffset.UtcNow, BrowserTimeZoneId);
-    private static IEnumerable<ActivityType> ActivityTypes => Enum.GetValues(typeof(ActivityType)).Cast<ActivityType>();
+    private IEnumerable<ActivityType> ActivityTypes =>
+        Enum.GetValues<ActivityType>().Where(t => !NeedsDistance || t.HasDistance());
+    private static ChallengeMeasurement[] GoalMeasurementOptions =>
+    [
+        ChallengeMeasurement.Time,
+        ChallengeMeasurement.Distance,
+        ChallengeMeasurement.Elevation,
+        ChallengeMeasurement.Calories,
+    ];
+    private bool IsDailyGoal => Challenge.Measurement == ChallengeMeasurement.DailyGoal;
+    private bool NeedsDistance => IsDailyGoal && Challenge.GoalMeasurements.Count > 0 &&
+        Challenge.GoalMeasurements.All(
+            m => m is ChallengeMeasurement.Distance or ChallengeMeasurement.Elevation);
+    private bool HasParticipants =>
+        EditChallenge is not null && (EditChallenge.Athletes?.Count > 0 || EditChallenge.Goals?.Count > 0);
+    // The goals of the participants depend on the type, dates and what they can choose from
+    private bool IsLocked => HasParticipants && EditChallenge!.Measurement == ChallengeMeasurement.DailyGoal;
+    private bool CanUseDailyGoal => !HasParticipants || IsLocked;
     private static Func<Athlete, string> AthletesDisplayFunc => athlete => athlete.Name;
     private string GoalUnitLabel => Challenge.Measurement switch
     {
@@ -57,6 +78,7 @@ public partial class ChallengeForm : ComponentBase
     {
         Athlete = await AuthenticationService.GetCurrentAthleteAsync();
         BrowserTimeZoneId = ChallengePeriod.NormalizeTimeZoneId(await BrowserTime.GetTimeZoneId());
+        _dailyGoalEnabled = await FeatureManager.IsEnabledAsync(FeatureFlag.DailyGoalChallenges);
         ChallengeTemplate[] templates = await ChallengeService.GetChallengeTemplatesAsync(Athlete.Id);
         Templates = [.. templates];
         foreach (ChallengeTemplate challengeTemplate in templates)
@@ -89,10 +111,15 @@ public partial class ChallengeForm : ComponentBase
 
     private void LoadSelectedTemplate(object? value)
     {
-        if (value is not null && int.TryParse(value.ToString(), out int index) && index < Templates.Count)
+        if (value is not null && int.TryParse(value.ToString(), out int index) && index < Templates.Count && CanLoad(Templates[index]))
         {
             LoadTemplate(Templates[index]);
         }
+    }
+
+    private bool CanLoad(ChallengeTemplate template)
+    {
+        return template.Measurement != ChallengeMeasurement.DailyGoal || (_dailyGoalEnabled && CanUseDailyGoal);
     }
 
     private void LoadTemplate(ChallengeTemplate template)
@@ -107,6 +134,7 @@ public partial class ChallengeForm : ComponentBase
             Description = template.Description,
             Measurement = template.Measurement,
             IndividualGoal = template.IndividualGoal,
+            GoalMeasurements = [.. template.GoalMeasurements],
             ActivityTypes = template.ActivityTypes,
             IsPrivate = template.IsPrivate,
             InvitedAthletes = [],
@@ -121,6 +149,7 @@ public partial class ChallengeForm : ComponentBase
             Description = Challenge.Description,
             Measurement = Challenge.Measurement,
             IndividualGoal = Challenge.IndividualGoal,
+            GoalMeasurements = IsDailyGoal ? [.. Challenge.GoalMeasurements] : [],
             ActivityTypes = [.. Challenge.ActivityTypes],
             IsPrivate = Challenge.IsPrivate,
             Created = DateTimeOffset.Now,
@@ -197,18 +226,32 @@ public partial class ChallengeForm : ComponentBase
         {
             if (EditChallenge.Athletes is null) throw new Exception("Athletes not initialized");
 
-            Challenge.Title = EditChallenge.Title;
-            Challenge.Description = EditChallenge.Description;
-            Challenge.Start = EditChallenge.StartDate;
-            Challenge.End = EditChallenge.EndDate;
-            Challenge.TimeZoneId = EditChallenge.TimeZoneId;
+            if (ReferenceEquals(_loadedChallenge, EditChallenge)) return;
+
+            // Reloaded after a rejected save: keep what is typed, but restore what is now locked
+            bool reloaded = _loadedChallenge?.Id == EditChallenge.Id;
+            _loadedChallenge = EditChallenge;
+
+            if (!reloaded)
+            {
+                Challenge.Title = EditChallenge.Title;
+                Challenge.Description = EditChallenge.Description;
+                Challenge.IndividualGoal = EditChallenge.IndividualGoal;
+                Challenge.IsPrivate = EditChallenge.IsPrivate;
+                Challenge.CreatedBy = EditChallenge.CreatedById;
+                Challenge.InvitedAthletes = EditChallenge.InvitedAthletes?.ToList() ?? [];
+            }
+
+            if (!reloaded || IsLocked)
+            {
+                Challenge.Start = EditChallenge.StartDate;
+                Challenge.End = EditChallenge.EndDate;
+                Challenge.TimeZoneId = EditChallenge.TimeZoneId;
+                Challenge.ActivityTypes = EditChallenge.ActivityTypes.ToList();
+            }
+
             Challenge.Measurement = EditChallenge.Measurement;
-            Challenge.IndividualGoal = EditChallenge.IndividualGoal;
-            Challenge.ActivityTypes = EditChallenge.ActivityTypes.ToList();
-            Challenge.IsPrivate = EditChallenge.IsPrivate;
-            Challenge.CreatedBy = EditChallenge.CreatedById;
-            Challenge.InvitedAthletes = EditChallenge.InvitedAthletes?.ToList() ?? []
-                ;
+            Challenge.GoalMeasurements = [.. EditChallenge.GoalMeasurements];
         }
         else
         {
@@ -221,6 +264,30 @@ public partial class ChallengeForm : ComponentBase
                 IndividualGoal = null,
             };
         }
+    }
+
+    private void OnMeasurementChanged()
+    {
+        if (IsDailyGoal && Challenge.GoalMeasurements.Count == 0)
+            Challenge.GoalMeasurements = [ChallengeMeasurement.Time];
+
+        RemoveTypesWithoutDistance();
+    }
+
+    private void SetGoalMeasurement(ChallengeMeasurement measurement, bool selected)
+    {
+        Challenge.GoalMeasurements =
+        [
+            .. GoalMeasurementOptions.Where(
+                m => m == measurement ? selected : Challenge.GoalMeasurements.Contains(m)),
+        ];
+
+        RemoveTypesWithoutDistance();
+    }
+
+    private void RemoveTypesWithoutDistance()
+    {
+        if (NeedsDistance) Challenge.ActivityTypes = [.. Challenge.ActivityTypes.Where(t => t.HasDistance())];
     }
 
     private async Task<IEnumerable<Athlete>> SearchAthletes(string searchText)
@@ -253,6 +320,8 @@ public partial class ChallengeForm : ComponentBase
 
     private async Task SubmitForm()
     {
+        if (IsDailyGoal && Challenge.GoalMeasurements.Count == 0) return;
+
         OnSubmit?.Invoke(Challenge);
 
         if (OnSubmitAsync != null) await OnSubmitAsync(Challenge);

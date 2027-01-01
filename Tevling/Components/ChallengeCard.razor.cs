@@ -15,6 +15,19 @@ public partial class ChallengeCard : ComponentBase
     [Parameter] public Challenge? Challenge { get; set; }
 
 
+    // A new number gives a new dialog, without the choices from last time
+    private int _joinDialogCount;
+    private ChallengeGoalFormModel? _joinGoal;
+    private bool _hasStoredGoal;
+
+    private bool IsDailyGoal => Challenge?.Measurement == ChallengeMeasurement.DailyGoal;
+    private bool JoinFailed { get; set; }
+
+    private string TypeDisplay => IsDailyGoal
+        ? $"{Loc["DailyGoal"]} · " +
+        string.Join(", ", Challenge!.GoalMeasurements.Order().Select(m => Loc[$"Goal{m}"].Value))
+        : Loc[Challenge!.Measurement.ToString()];
+
     private DateTimeOffset? CurrentBrowserTime { get; set; }
     private bool ShowTimeZone { get; set; }
     private ScoreBoard? ScoreBoard { get; set; }
@@ -30,6 +43,7 @@ public partial class ChallengeCard : ComponentBase
                 ChallengeMeasurement.Time => "bi-stopwatch-fill",
                 ChallengeMeasurement.Elevation => "bi-arrow-up",
                 ChallengeMeasurement.Calories => "bi-fire",
+                ChallengeMeasurement.DailyGoal => "bi-calendar-check",
                 _ => "bi-question-circle",
             };
         }
@@ -38,6 +52,7 @@ public partial class ChallengeCard : ComponentBase
     private bool DrawingWinner { get; set; }
     private bool? HasJoined => Challenge?.Athletes?.Any(a => a.Id == AthleteId);
     private bool ShowScoreBoard { get; set; }
+    private DailyGoalProgress? _ownProgress;
     private Athlete? Winner { get; set; }
     private IReadOnlyList<AthleteTickets> TicketBreakdown { get; set; } = [];
     private bool TicketsLoading { get; set; }
@@ -88,6 +103,8 @@ public partial class ChallengeCard : ComponentBase
 
     protected override async Task OnParametersSetAsync()
     {
+        ForgetJoinFailureWhenJoined();
+
         if (Challenge != null)
         {
             CurrentBrowserTime = await BrowserTime.ConvertToLocal(DateTimeOffset.Now);
@@ -106,13 +123,54 @@ public partial class ChallengeCard : ComponentBase
 
     private async Task ToggleScoreBoard()
     {
-        if (Challenge != null && (ShowScoreBoard = !ShowScoreBoard))
+        if (Challenge == null || !(ShowScoreBoard = !ShowScoreBoard)) return;
+
+        if (!IsDailyGoal)
+        {
             ScoreBoard = await ChallengeService.GetScoreBoardAsync(Challenge.Id);
+            return;
+        }
+
+        // Both the scoreboard and the own progress come from the standings, so they are only calculated once
+        IReadOnlyList<DailyGoalStanding> standings = await ChallengeService.GetDailyGoalStandingsAsync(Challenge.Id);
+        ScoreBoard = ScoreBoard.FromDailyGoalStandings(standings);
+        _ownProgress = standings.FirstOrDefault(s => s.Athlete.Id == AthleteId)?.Progress;
+    }
+
+    private async Task JoinClicked()
+    {
+        if (!IsDailyGoal)
+        {
+            await JoinChallenge();
+            return;
+        }
+
+        _joinDialogCount++;
+        _joinGoal = null;
+        _hasStoredGoal = false;
+        JoinFailed = false;
     }
 
     private async Task JoinChallenge()
     {
-        if (Challenge != null) Challenge = await ChallengeService.JoinChallengeAsync(AthleteId, Challenge.Id);
+        if (Challenge == null) return;
+
+        try
+        {
+            Challenge = await ChallengeService.JoinChallengeAsync(AthleteId, Challenge.Id, _joinGoal);
+        }
+        catch (InvalidOperationException)
+        {
+            JoinFailed = true;
+        }
+
+        ForgetJoinFailureWhenJoined();
+    }
+
+    // A double click may fail once even though the athlete ends up as a participant
+    private void ForgetJoinFailureWhenJoined()
+    {
+        if (HasJoined == true) JoinFailed = false;
     }
 
     private async Task LeaveChallenge()

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>2.0</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <!--Data-->
+    <data name="Day" xml:space="preserve">
+        <value>Day {0}</value>
+    </data>
+    <data name="Today" xml:space="preserve">
+        <value>today</value>
+    </data>
+    <data name="BeforeJoining" xml:space="preserve">
+        <value>Before you joined</value>
+    </data>
+    <data name="RestDay" xml:space="preserve">
+        <value>Rest day</value>
+    </data>
+    <data name="Completed" xml:space="preserve">
+        <value>Reached</value>
+    </data>
+    <data name="Missed" xml:space="preserve">
+        <value>Not reached</value>
+    </data>
+    <data name="Upcoming" xml:space="preserve">
+        <value>Upcoming</value>
+    </data>
+    <data name="NoActivities" xml:space="preserve">
+        <value>No activities</value>
+    </data>
+    <data name="BeforeJoiningInfo" xml:space="preserve">
+        <value>This day was before you joined Tevling. If you import activities on your &lt;a href="profile"&gt;profile page&lt;/a&gt;, it may still be completed.</value>
+    </data>
+    <data name="RestDayInfo" xml:space="preserve">
+        <value>Rest day. You don't need to reach a goal this day.</value>
+    </data>
+    <data name="UpcomingInfo" xml:space="preserve">
+        <value>Your daily goal: {0}.</value>
+    </data>
+    <data name="LeftToday" xml:space="preserve">
+        <value>{0} left today.</value>
+    </data>
+    <data name="GoalReachedToday" xml:space="preserve">
+        <value>Today's goal is reached. Well done! 🎉</value>
+    </data>
+    <data name="CompletedDays" xml:space="preserve">
+        <value>Completed days</value>
+    </data>
+    <data name="LongestStreak" xml:space="preserve">
+        <value>Longest streak</value>
+    </data>
+    <data name="Placement" xml:space="preserve">
+        <value>Placement</value>
+    </data>
+    <data name="PlacementOf" xml:space="preserve">
+        <value>{0} of {1}</value>
+    </data>
+    <data name="DaysOf" xml:space="preserve">
+        <value>{0} of {1}</value>
+    </data>
+    <data name="DoneOfGoal" xml:space="preserve">
+        <value>{0} of {1}</value>
+    </data>
+    <data name="GoalTime" xml:space="preserve">
+        <value>Time</value>
+    </data>
+    <data name="GoalDistance" xml:space="preserve">
+        <value>Distance</value>
+    </data>
+    <data name="GoalElevation" xml:space="preserve">
+        <value>Elevation</value>
+    </data>
+    <data name="GoalCalories" xml:space="preserve">
+        <value>Kcal</value>
+    </data>
+    <data name="Leave" xml:space="preserve">
+        <value>Leave</value>
+    </data>
+    <data name="Cancel" xml:space="preserve">
+        <value>Cancel</value>
+    </data>
+    <data name="ConfirmLeave" xml:space="preserve">
+        <value>Your goal is kept. If you join again, you continue with the same choices.</value>
+    </data>
+    <data name="Or" xml:space="preserve">
+        <value>or</value>
+    </data>
+    <data name="ShortDateFormat" xml:space="preserve">
+        <value>d MMM</value>
+    </data>
+</root>

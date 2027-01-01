@@ -1,0 +1,122 @@
+.days {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-content: start;
+  gap: 0.75rem;
+  width: 40rem;
+  max-width: 100%;
+}
+
+.day {
+  min-height: 6.5rem;
+  border: 2px solid transparent;
+  border-radius: 1rem;
+  padding: 0.5rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.15);
+  color: inherit;
+  font-weight: 300;
+}
+
+.page[data-bs-theme="light"] .day {
+  background-color: white;
+}
+
+.page[data-bs-theme="dark"] .day {
+  background-color: #121417;
+}
+
+.day .number {
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.day small {
+  font-size: 0.8rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.page .day.completed {
+  background-color: #198754;
+  color: white;
+}
+
+.page .day.missed {
+  background-color: var(--bs-secondary-bg);
+  box-shadow: none;
+  color: var(--bs-secondary-color);
+}
+
+.page .day.beforejoining {
+  background-color: transparent;
+  box-shadow: none;
+  border: 1px dashed var(--bs-border-color);
+  color: var(--bs-secondary-color);
+}
+
+.page .day.restday {
+  background-color: var(--bs-tertiary-bg);
+  box-shadow: none;
+  color: var(--bs-secondary-color);
+}
+
+.day.today {
+  border-color: var(--bs-primary);
+}
+
+.day:hover {
+  box-shadow: 0 4px 12px 4px rgba(0, 0, 0, 0.15);
+}
+
+.day.selected {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+.day:focus-visible {
+  outline: 3px solid var(--bs-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.goal-progress {
+  height: 0.35rem;
+}
+
+.calendar-side {
+  width: 20rem;
+  max-width: 100%;
+  font-weight: 300;
+}
+
+.calendar-side h4 {
+  font-weight: 400;
+}
+
+.badge {
+  font-weight: 300;
+}
+
+@media (max-width: 600px) {
+  .days {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .day {
+    padding: 0.4rem 0.5rem;
+    min-height: 5.5rem;
+  }
+}
+
+.day > span > small {
+  white-space: nowrap;
+}
+
+.day > span {
+  column-gap: 0.25rem;
+}

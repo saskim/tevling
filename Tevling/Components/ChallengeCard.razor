@@ -61,18 +61,36 @@
                     <li class="list-group-item">@Loc["ScorePlaceholder"]</li>
                 }
             </ul>
-            <button class="btn btn-primary mt-auto"
-                    data-bs-toggle="modal"
-                    data-bs-target="#stats-@(Challenge.Id)"
-                    @onclick:stopPropagation="true"
-                    @onclick="DrawStats">
-                <i class="bi bi-bar-chart me-2" aria-hidden="true"></i>
-                <span>Stats</span>
-            </button>
+            @if (_ownProgress is { } own && HasJoined == true)
+            {
+                <span class="own-days small mt-2">
+                    @string.Format(Loc["YourDays"], own.CompletedDays, own.TrainingDays)
+                </span>
+            }
+            @if (!IsDailyGoal)
+            {
+                <button class="btn btn-primary mt-auto"
+                        data-bs-toggle="modal"
+                        data-bs-target="#stats-@(Challenge.Id)"
+                        @onclick:stopPropagation="true"
+                        @onclick="DrawStats">
+                    <i class="bi bi-bar-chart me-2" aria-hidden="true"></i>
+                    <span>Stats</span>
+                </button>
+            }
+            else
+            {
+                <FeatureGate FeatureFlag="FeatureFlag.DailyGoalChallenges">
+                    <a class="btn btn-primary mt-auto" href="challenges/@Challenge.Id?tab=leaderboard"
+                       @onclick:stopPropagation="true">
+                        <i class="bi bi-list-ol me-2" aria-hidden="true"></i>@Loc["FullLeaderboard"]
+                    </a>
+                </FeatureGate>
+            }
         }
         else
         {
-            @if (Challenge.End <= CurrentBrowserTime)
+            @if (CurrentBrowserTime is { } now && Challenge.HasEnded(now))
             {
                 @if (Challenge.Winner is null)
                 {
@@ -113,6 +131,24 @@
                     }
                 }
             }
+            else if (IsDailyGoal && HasJoined == true)
+            {
+                <div class="challenge-properties d-flex flex-column">
+                    <span>
+                        <i class="bi bi-calendar-week me-1" aria-hidden="true"></i>
+                        @Challenge.StartDate.ToString("d") - @Challenge.EndDate.ToString("d")
+                        @if (ShowTimeZone)
+                        {
+                            <span class="ms-1">(@Challenge.TimeZoneId)</span>
+                        }
+                    </span>
+                    <span>
+                        <i class="bi @MeasurementIcon me-1" aria-hidden="true"></i>
+                        @TypeDisplay
+                    </span>
+                </div>
+                <DailyGoalSummary Challenge="Challenge" AthleteId="AthleteId" />
+            }
             else
             {
                 <p class="challenge-description">@Challenge.Description</p>
@@ -128,7 +164,7 @@
                     </span>
                     <span>
                         <i class="bi @MeasurementIcon me-1" aria-hidden="true"></i>
-                        @Loc[Challenge.Measurement.ToString()]
+                        @TypeDisplay
                     </span>
                     @if (GoalDisplay != null)
                     {
@@ -153,13 +189,21 @@
                     }
                     else
                     {
-                        <span class="badge bg-primary">@Loc["AllActivities"]</span>
+                        <span class="badge bg-primary">@Loc[IsDailyGoal ? "ChooseYourself" : "AllActivities"]</span>
                     }
                 </div>
 
+                @if (JoinFailed)
+                {
+                    <span class="text-danger small join-failed">@Loc["JoinFailed"]</span>
+                }
+
                 @if (HasJoined == false)
                 {
-                    <button class="btn btn-primary mt-auto" @onclick="JoinChallenge" @onclick:stopPropagation="true">
+                    <button class="btn btn-primary mt-auto join-challenge"
+                            data-bs-toggle="@(IsDailyGoal ? "modal" : null)"
+                            data-bs-target="@(IsDailyGoal ? $"#joinChallenge-{Challenge.Id}" : null)"
+                            @onclick="JoinClicked" @onclick:stopPropagation="true">
                         <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>
                         <span>@Loc["Join"]</span>
                     </button>
@@ -174,6 +218,33 @@
             }
         }
     </div>
+
+    @* Must stay in the DOM: removing it while Bootstrap closes it leaves the page unable to scroll *@
+    @if (IsDailyGoal)
+    {
+        <Modal Id="@($"joinChallenge-{Challenge.Id}")" Size="lg">
+            <HeaderContent>
+                <span>@string.Format(Loc["JoinTitle"], Challenge.Title)</span>
+            </HeaderContent>
+            <BodyContent>
+                @if (_joinDialogCount > 0)
+                {
+                    <JoinDailyGoal @key="_joinDialogCount" Challenge="Challenge" AthleteId="AthleteId"
+                                   GoalChanged="goal => _joinGoal = goal"
+                                   StoredGoalFound="() => _hasStoredGoal = true" />
+                }
+            </BodyContent>
+            <FooterContent>
+                <div class="d-flex flex-row column-gap-4">
+                    <button class="btn btn-primary mt-1 modal-button confirm-join" data-bs-dismiss="modal"
+                            disabled="@(_joinGoal is null)" @onclick="JoinChallenge">
+                        @Loc[_hasStoredGoal ? "JoinAgain" : "Join"]
+                    </button>
+                    <button class="btn btn-secondary mt-1 modal-button" data-bs-dismiss="modal">@Loc["Cancel"]</button>
+                </div>
+            </FooterContent>
+        </Modal>
+    }
 
     <Modal Id="@($"deleteChallenge-{Challenge.Id}")" Size="sm">
         <HeaderContent>
@@ -217,7 +288,7 @@
                 @if (Winner is null)
                 {
                     <h5 class="mb-3">@string.Format(Loc["DrawWinner_title"], @Challenge.Title)</h5>
-                    <span class="text-center">@Loc["DrawWinner_body"]</span>
+                    <span class="text-center">@Loc[IsDailyGoal ? "DrawWinner_body_DailyGoal" : "DrawWinner_body"]</span>
                     <div class="mt-3 w-100">
                         <h6 class="mb-2">@Loc["TicketsHeading"]</h6>
                         @if (TicketsLoading)

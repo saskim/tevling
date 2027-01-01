@@ -1,0 +1,26 @@
+.join-daily-goal h5 {
+  font-weight: 400;
+}
+
+.activity-type {
+  font-size: smaller;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-radius: 0.8rem;
+}
+
+.goal-option {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.35rem 0;
+}
+
+.goal-value {
+  margin-left: auto;
+  text-align: right;
+}
+
+.own-goal-input {
+  width: 10rem;
+}

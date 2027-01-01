@@ -1,3 +1,5 @@
+using Tevling.Strava;
+
 namespace Tevling.Services;
 
 public interface IChallengeService
@@ -31,7 +33,25 @@ public interface IChallengeService
         ChallengeFormModel editChallenge,
         CancellationToken ct = default);
 
-    Task<Challenge> JoinChallengeAsync(int athleteId, int challengeId, CancellationToken ct = default);
+    Task<Challenge> JoinChallengeAsync(
+        int athleteId,
+        int challengeId,
+        ChallengeGoalFormModel? goal = null,
+        CancellationToken ct = default);
+
+    Task<IReadOnlyList<DailyGoalStanding>> GetDailyGoalStandingsAsync(int challengeId, CancellationToken ct = default);
+
+    // Also returns the goal after the athlete has left the challenge
+    Task<ChallengeGoal?> GetGoalAsync(int athleteId, int challengeId, CancellationToken ct = default);
+
+    // The 30 days before today in the given time zone
+    Task<Activity[]> GetRecentActivitiesAsync(int athleteId, string timeZoneId, CancellationToken ct = default);
+
+    Task UpdateGoalActivityTypesAsync(
+        int athleteId,
+        int challengeId,
+        ICollection<ActivityType> activityTypes,
+        CancellationToken ct = default);
 
     Task<Challenge> LeaveChallengeAsync(int athleteId, int challengeId, CancellationToken ct = default);
 

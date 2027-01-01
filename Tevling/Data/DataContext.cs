@@ -9,6 +9,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     public IQueryable<Activity> Activities => Set<Activity>().AsQueryable();
     public IQueryable<Athlete> Athletes => Set<Athlete>().AsQueryable();
     public IQueryable<Challenge> Challenges => Set<Challenge>().AsQueryable();
+    public IQueryable<ChallengeGoal> ChallengeGoals => Set<ChallengeGoal>().AsQueryable();
     public IQueryable<Following> Following => Set<Following>().AsQueryable();
     public IQueryable<FollowRequest> FollowRequests => Set<FollowRequest>().AsQueryable();
     public IQueryable<ChallengeGroup> ChallengeGroups => Set<ChallengeGroup>().AsQueryable();
@@ -30,6 +31,7 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
         modelBuilder.Entity<ChallengeGroup>().ToTable("ChallengeGroups");
         modelBuilder.Entity<ChallengeTemplate>().ToTable("ChallengeTemplates");
         modelBuilder.Entity<Notification>().ToTable("Notifications");
+        modelBuilder.Entity<ChallengeGoal>().ToTable("ChallengeGoals");
 
         modelBuilder.Entity<Activity>()
             .HasOne(a => a.Athlete)
@@ -83,6 +85,20 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
         modelBuilder.Entity<Challenge>()
             .HasMany(a => a.InvitedAthletes)
             .WithMany();
+
+        modelBuilder.Entity<Challenge>()
+            .HasMany(c => c.Goals)
+            .WithOne()
+            .HasForeignKey(g => g.ChallengeId);
+
+        modelBuilder.Entity<ChallengeGoal>()
+            .HasOne<Athlete>()
+            .WithMany()
+            .HasForeignKey(g => g.AthleteId);
+
+        modelBuilder.Entity<ChallengeGoal>()
+            .HasIndex(g => new { g.ChallengeId, g.AthleteId })
+            .IsUnique();
 
         modelBuilder.Entity<ChallengeTemplate>()
             .HasOne(ct => ct.CreatedBy);

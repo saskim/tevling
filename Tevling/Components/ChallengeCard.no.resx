@@ -124,4 +124,40 @@
     <data name="SpinLottery" xml:space="preserve">
         <value>Snurr lotteriet</value>
     </data>
+    <data name="DailyGoal" xml:space="preserve">
+        <value>Dagsmål</value>
+    </data>
+    <data name="GoalTime" xml:space="preserve">
+        <value>tid</value>
+    </data>
+    <data name="GoalDistance" xml:space="preserve">
+        <value>distanse</value>
+    </data>
+    <data name="GoalElevation" xml:space="preserve">
+        <value>høydemeter</value>
+    </data>
+    <data name="GoalCalories" xml:space="preserve">
+        <value>kcal</value>
+    </data>
+    <data name="ChooseYourself" xml:space="preserve">
+        <value>Du velger økter og mål selv</value>
+    </data>
+    <data name="JoinFailed" xml:space="preserve">
+        <value>Du ble ikke meldt på. Last siden på nytt og prøv igjen.</value>
+    </data>
+    <data name="JoinTitle" xml:space="preserve">
+        <value>Bli med i {0}</value>
+    </data>
+    <data name="JoinAgain" xml:space="preserve">
+        <value>Bli med igjen</value>
+    </data>
+    <data name="DrawWinner_body_DailyGoal" xml:space="preserve">
+        <value>Hver fullførte dag gir ett lodd. Den som har fullført alle treningsdagene sine, får 10 bonuslodd.</value>
+    </data>
+    <data name="FullLeaderboard" xml:space="preserve">
+        <value>Hele topplisten</value>
+    </data>
+    <data name="YourDays" xml:space="preserve">
+        <value>Du har fullført {0} av {1} dager</value>
+    </data>
 </root>
